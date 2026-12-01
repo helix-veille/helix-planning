@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Helix Planning">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Helix Sécurité — Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a08; --panel:#16120d; --panel2:#1f1913;
+  --line:rgba(201,154,92,.18); --line2:rgba(201,154,92,.34);
+  --gold:#c99a5c; --gold-hi:#f1d6a3;
+  --grad:linear-gradient(180deg,#f4ddb0 0%,#d2a467 55%,#9c6c38 100%);
+  --text:#efe6d8; --muted:#a09380; --dim:#6d6354; --red:#e0623c; --ok:#7fb48a; --wa:#25d366;
+  --serif:'Cinzel','Trajan Pro',Georgia,serif; --sans:'Montserrat','Segoe UI',system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--sans)}
+body{min-height:100vh;background:radial-gradient(900px 420px at 20% -10%,rgba(201,154,92,.11),transparent 60%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold-hi)}
+.goldtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.serif{font-family:var(--serif);letter-spacing:.05em}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--safe-t)) 16px 10px;background:rgba(10,10,8,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top img{height:42px;-webkit-mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 62%,transparent 100%)}
+.brand .k{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.brand .n{font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.08em;line-height:1.1}
+header .right{margin-left:auto}
+
+main{padding:16px 14px calc(96px + var(--safe-b));max-width:1300px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(14,11,8,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+nav.bottom button{flex:1;background:none;border:none;color:var(--dim);padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+nav.bottom svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7}
+nav.bottom button.on{color:var(--gold-hi)}
+
+.btn{background:var(--panel2);border:1px solid var(--line2);padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;font-weight:500}
+.btn.gold{background:var(--grad);color:#1a1208;border:none;font-weight:700}
+.btn.wa{background:var(--wa);color:#05210f;border:none;font-weight:700}
+.btn.ghost{background:none}
+.btn.danger{border-color:rgba(224,98,60,.5);color:#f0a088}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.block{width:100%;display:block;text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+h2.t{font-family:var(--serif);font-weight:600;letter-spacing:.06em;font-size:21px;margin:0}
+.divider{display:flex;align-items:center;gap:10px;color:var(--gold);margin:8px 0 14px}
+.divider::before{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+input,select,textarea{background:#0f0c09;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;width:100%;outline:none;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+label.f{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+
+/* Semaine */
+.weeknav{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.weeknav .lbl{flex:1;text-align:center;font-family:var(--serif);font-size:15px;letter-spacing:.04em}
+.weeknav .btn{padding:8px 13px}
+.daystrip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.daystrip button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 0 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.daystrip .d{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.daystrip .n{font-family:var(--serif);font-size:18px;font-weight:600}
+.daystrip .c{font-size:10px;color:var(--gold)}
+.daystrip button.today{border-color:var(--gold)}
+.daystrip button.on{background:var(--grad);border-color:transparent}
+.daystrip button.on .d,.daystrip button.on .n,.daystrip button.on .c{color:#1a1208}
+.now{padding:11px 14px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.now .t{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:7px;width:100%}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 7px rgba(127,180,138,0)}0%{box-shadow:0 0 0 0 rgba(127,180,138,.6)}}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.shift{display:flex;gap:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;position:relative;overflow:hidden}
+.shift::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.shift .h{font-family:var(--serif);font-size:16px;font-variant-numeric:tabular-nums;min-width:96px;padding-left:4px}
+.shift .h small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted)}
+.shift b{display:block}
+.shift .s{color:var(--muted);font-size:13px}
+.shift.warn{border-color:var(--red)}
+.warnmsg{color:#f0a088;font-size:12px;margin-top:3px}
+.empty{text-align:center;padding:30px 10px;color:var(--dim)}
+.fab{position:fixed;right:18px;bottom:calc(78px + var(--safe-b));z-index:25;width:58px;height:58px;border-radius:50%;border:none;background:var(--grad);color:#1a1208;font-size:30px;font-weight:400;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer}
+
+/* grille PC */
+.gridwrap{display:none;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:980px}
+.grid th,.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top}
+.grid th{background:#130f0b;padding:9px 6px;font-weight:500;text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.grid th b{display:block;font-family:var(--serif);font-size:17px;color:var(--text);letter-spacing:.03em}
+.grid th.today b{color:var(--gold-hi)}
+.grid .who{padding:10px 12px;min-width:160px;text-align:left;background:#130f0b}
+.grid .who small{display:block;color:var(--muted);font-size:11.5px}
+.grid td.cell{padding:5px;min-width:118px;height:64px;cursor:pointer}
+.grid td.cell:hover{background:rgba(201,154,92,.07)}
+.chip{position:relative;border-radius:7px;padding:5px 7px 5px 10px;margin-bottom:4px;background:color-mix(in srgb,var(--c) 16%,#120e0a);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font-size:12px;line-height:1.3}
+.chip::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--c)}
+.chip b{display:block;font-variant-numeric:tabular-nums}
+.chip.warn{border-color:var(--red)}
+.grid td.tot{text-align:center;font-family:var(--serif);padding:10px 6px}
+@media (min-width:900px){ .daystrip,.daylist{display:none} .gridwrap{display:block} }
+
+/* Équipe */
+.agent{padding:14px;margin-bottom:10px}
+.agent .top{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;background:var(--grad);color:#1a1208;flex:none}
+.agent .sum{font-size:12.5px;color:var(--muted)}
+.agent .acts{display:flex;gap:8px;margin-top:12px}
+.agent .acts .btn{flex:1}
+.sent{font-size:11.5px;color:var(--ok);margin-top:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--gold-hi);display:inline-block;margin:4px 4px 0 0}
+.site{padding:14px;margin-bottom:10px;display:flex;gap:12px;cursor:pointer}
+.swatch{width:40px;height:40px;border-radius:10px;background:var(--c);flex:none}
+
+/* Feuilles (dialog) */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:18px;padding:0;width:min(520px,100vw);max-height:92vh;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+@media (max-width:600px){ dialog{margin:auto 0 0;max-width:100vw;border-radius:20px 20px 0 0;border-bottom:none} }
+dialog .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+dialog .hd h3{margin:0;font-family:var(--serif);letter-spacing:.05em;font-weight:600}
+dialog .bd{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:auto}
+dialog .bd .full{grid-column:1/-1}
+dialog .ft{padding:12px 18px calc(14px + var(--safe-b));border-top:1px solid var(--line);display:flex;gap:8px}
+.days{display:flex;gap:5px}
+.days label{flex:1;text-align:center;border:1px solid var(--line2);border-radius:8px;padding:8px 0;font-size:12px;color:var(--muted);cursor:pointer}
+.days input{display:none}
+.days label:has(input:checked){background:var(--grad);color:#1a1208;font-weight:700;border-color:transparent}
+
+/* Agent */
+.hero{position:relative;padding:20px 18px;margin-bottom:14px;background:linear-gradient(135deg,#1d150d,#120e0a)}
+.hero .k{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:.05em;margin:4px 0 14px}
+.next{padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:rgba(0,0,0,.35)}
+.next .k{font-size:10px}
+.next .when{font-family:var(--serif);font-size:19px;margin:5px 0 3px}
+.sumbar{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px;margin-bottom:14px;text-align:center}
+.sumbar b{font-family:var(--serif);font-size:20px;display:block}
+.sumbar span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dayrow{padding:13px 15px;margin-bottom:9px}
+.dayrow.today{border-color:var(--gold)}
+.dayrow .dn{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dayrow .dn b{font-family:var(--serif);font-size:15px;letter-spacing:.04em;color:var(--text);margin-left:6px;text-transform:none}
+.vac{border-left:3px solid var(--c);padding:3px 0 3px 12px;margin-top:9px}
+.vac .h{font-family:var(--serif);font-size:18px;font-variant-numeric:tabular-nums}
+.vac .s{font-weight:600}
+.vac .a{font-size:13px}
+.vac .note{margin-top:6px;font-size:13px;color:#d9cdb9;background:rgba(201,154,92,.08);padding:7px 10px;border-radius:8px}
+.repos{color:var(--dim);font-style:italic;margin-top:4px}
+.install{padding:14px;margin-top:14px;font-size:13.5px}
+.toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(10px);background:var(--grad);color:#1a1208;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:99;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.alertbox{padding:12px 14px;margin-bottom:14px;border-color:rgba(224,98,60,.5)}
+.alertbox li{color:#f0b39f;font-size:13px;margin:3px 0}
+body.agentmode nav.bottom,body.agentmode .fab{display:none}
+body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="logo.jpg" alt="Helix Sécurité">
+  <div class="brand"><div class="k" id="hdrK">Planning des agents</div><div class="n goldtext">HELIX SÉCURITÉ</div></div>
+  <div class="right"><button class="btn sm ghost hidden" id="backMgr">← Gérant</button></div>
+</header>
+
+<main>
+<!-- PLANNING -->
+<section class="view on" id="v-planning">
+  <div class="weeknav">
+    <button class="btn ghost" data-nav="-1">‹</button>
+    <div class="lbl" id="weekLbl"></div>
+    <button class="btn ghost" data-nav="1">›</button>
+  </div>
+  <div class="daystrip" id="dayStrip"></div>
+  <div class="card now" id="nowBar"></div>
+  <div class="card alertbox hidden" id="alerts"></div>
+  <div class="daylist" id="dayList"></div>
+  <div class="gridwrap"><table class="grid" id="grid"></table></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn sm" id="dupWeek">Copier cette semaine sur la suivante</button>
+  </div>
+</section>
+
+<!-- ÉQUIPE / ENVOI -->
+<section class="view" id="v-equipe">
+  <div class="row"><h2 class="t goldtext">Envoyer les plannings</h2></div>
+  <div class="divider"></div>
+  <div class="weeknav">
+    <button class="btn ghost" data-nav="-1">‹</button>
+    <div class="lbl" id="weekLbl2"></div>
+    <button class="btn ghost" data-nav="1">›</button>
+  </div>
+  <div id="agentList"></div>
+  <button class="btn block" id="newAgent" style="margin-top:6px">+ Ajouter un agent</button>
+</section>
+
+<!-- SITES -->
+<section class="view" id="v-sites">
+  <h2 class="t goldtext">Sites</h2>
+  <div class="divider"></div>
+  <div id="siteList"></div>
+  <button class="btn block" id="newSite" style="margin-top:6px">+ Ajouter un site</button>
+</section>
+
+<!-- RÉGLAGES -->
+<section class="view" id="v-reglages">
+  <h2 class="t goldtext">Réglages</h2>
+  <div class="divider"></div>
+  <div class="card" style="padding:16px;margin-bottom:12px">
+    <label class="f">Votre numéro (pour que les agents confirment)</label>
+    <input id="setTel" type="tel" placeholder="06 12 34 56 78">
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:12px">
+    <label class="f">Sauvegarde</label>
+    <p class="muted" style="margin:0 0 12px;font-size:13.5px">Le planning est enregistré sur ce téléphone. Faites une sauvegarde de temps en temps (ou pour passer sur un autre appareil).</p>
+    <div class="row"><button class="btn" id="exportJson">Sauvegarder</button><label class="btn">Restaurer<input type="file" id="importJson" accept=".json,application/json" hidden></label></div>
+  </div>
+  <div class="card" style="padding:16px">
+    <label class="f">Remise à zéro</label>
+    <div class="row"><button class="btn danger" id="clearShifts">Effacer toutes les vacations</button><button class="btn danger" id="clearAll">Tout effacer</button></div>
+  </div>
+</section>
+
+<!-- VUE AGENT -->
+<section class="view" id="v-agent">
+  <div class="card hero" id="hero"></div>
+  <div class="weeknav hidden" id="aWeekNav">
+    <button class="btn ghost" id="aPrev">‹</button>
+    <div class="lbl" id="aWeekLbl"></div>
+    <button class="btn ghost" id="aNext">›</button>
+  </div>
+  <div class="card sumbar" id="sumbar"></div>
+  <div id="agentWeek"></div>
+  <button class="btn wa block" id="confirmBtn" style="margin-top:12px">✓ Confirmer la réception au responsable</button>
+  <div class="card install" id="installTip"></div>
+</section>
+</main>
+
+<button class="fab" id="fab" aria-label="Ajouter une vacation">+</button>
+
+<nav class="bottom" id="nav">
+  <button data-v="planning" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Planning</button>
+  <button data-v="equipe"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Envoyer</button>
+  <button data-v="sites"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Sites</button>
+  <button data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+</nav>
+
+<!-- Feuille vacation -->
+<dialog id="dShift"><form method="dialog" id="fShift">
+  <div class="hd"><h3 class="goldtext" id="dShiftT">Vacation</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="bd">
+    <div class="full"><label class="f">Agent</label><select name="agentId"></select></div>
+    <div class="full"><label class="f">Site</label><select name="siteId"></select></div>
+    <div class="full"><label class="f">Date</label><input type="date" name="date" required></div>
+    <div><label class="f">Début</label><input type="time" name="debut" required></div>
+    <div><label class="f">Fin</label><input type="time" name="fin" required></div>
+    <div class="full"><label class="f">Poste</label><input name="poste" list="postes" placeholder="Ex. Filtrage, Rondier, SSIAP 1"></div>
+    <div class="full"><label class="f">Consignes pour l'agent</label><textarea name="note" rows="2" placeholder="Tenue, contact sur place, code…"></textarea></div>
+    <div class="full" id="repeatBox"><label class="f">Même horaire d'autres jours</label><div class="days" id="repeatDays"></div></div>
+  </div>
+  <div class="ft"><button class="btn danger" type="button" id="delShift">Supprimer</button><div class="spacer"></div><button class="btn gold" value="ok">Enregistrer</button></div>
+</form></dialog>
+<datalist id="postes"><option>Agent de sécurité</option><option>Filtrage entrée</option><option>Rondier</option><option>SSIAP 1</option><option>Chef de poste</option><option>Agent cynophile</option><option>Palpation</option></datalist>
+
+<dialog id="dAgent"><form method="dialog" id="fAgent">
+  <div class="hd"><h3 class="goldtext">Agent</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="bd">
+    <div><label class="f">Prénom</label><input name="prenom" required></div>
+    <div><label class="f">Nom</label><input name="nom"></div>
+    <div class="full"><label class="f">Téléphone WhatsApp</label><input name="tel" type="tel" placeholder="06 12 34 56 78"></div>
+    <div class="full"><label class="f">Qualifications</label><input name="qualifs" placeholder="ADS, SSIAP 1, SST…"></div>
+  </div>
+  <div class="ft"><button class="btn danger" type="button" id="delAgent">Supprimer</button><div class="spacer"></div><button class="btn gold" value="ok">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="dSite"><form method="dialog" id="fSite">
+  <div class="hd"><h3 class="goldtext">Site</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="bd">
+    <div class="full"><label class="f">Nom du site</label><input name="nom" required></div>
+    <div class="full"><label class="f">Adresse</label><input name="adresse" placeholder="Pour l'itinéraire de l'agent"></div>
+    <div class="full"><label class="f">Consignes permanentes</label><textarea name="consignes" rows="2"></textarea></div>
+    <div><label class="f">Couleur</label><input name="couleur" type="color" style="height:44px;padding:4px"></div>
+  </div>
+  <div class="ft"><button class="btn danger" type="button" id="delSite">Supprimer</button><div class="spacer"></div><button class="btn gold" value="ok">Enregistrer</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='helix-app-v1', AKEY='helix-agent-v1';
+const PALETTE=['#c99a5c','#d0663a','#4c9a8f','#5b7fbf','#9a6fb0','#9aa24f','#c2607a','#d8c07a'];
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const monday=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;};
+const addDays=(d,n)=>{d=new Date(d);d.setDate(d.getDate()+n);return d;};
+const fromIso=s=>new Date(s+'T00:00');
+const fmtH=h=>(Math.round(h*10)/10).toString().replace('.',',')+' h';
+const fullName=a=>a?`${a.prenom} ${a.nom||''}`.trim():'—';
+const fmtDate=s=>{const d=fromIso(s);return `${JOURS[(d.getDay()+6)%7].toLowerCase()} ${d.getDate()} ${MOIS[d.getMonth()]}`;};
+const weekLabel=m=>{const e=addDays(m,6);return `${m.getDate()} ${m.getMonth()!==e.getMonth()?MOIS[m.getMonth()]+' ':''}– ${e.getDate()} ${MOIS[e.getMonth()]} ${e.getFullYear()}`;};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2000);}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function span(s){const a=new Date(s.date+'T'+s.debut),b=new Date(s.date+'T'+s.fin);if(b<=a)b.setDate(b.getDate()+1);return[a,b];}
+const hours=s=>{const[a,b]=span(s);return(b-a)/36e5;};
+function phoneIntl(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='33'+d.slice(1);return d;}
+
+/* ---------- Exemple de départ ---------- */
+function demo(){
+  const agents=[['Karim','B.','ADS, SST'],['Yanis','M.','SSIAP 1'],['Sofiane','D.','ADS'],['Mehdi','R.','ADS']].map(([prenom,nom,qualifs])=>({id:uid(),prenom,nom,tel:'',qualifs}));
+  const sites=[['Supermarché Centre','Brignoles','#c99a5c','Tenue costume. Prise de poste à l\'accueil.'],['Résidence Les Oliviers','Saint-Maximin-la-Sainte-Baume','#4c9a8f','Badge à récupérer à l\'accueil.'],['Chantier ZAC','Brignoles','#5b7fbf','Rondes toutes les 2 h, main courante.']].map(([nom,adresse,couleur,consignes])=>({id:uid(),nom,adresse,couleur,consignes}));
+  const m=monday(new Date()),shifts=[];
+  const add=(a,s,d,debut,fin,poste)=>shifts.push({id:uid(),agentId:agents[a].id,siteId:sites[s].id,date:iso(addDays(m,d)),debut,fin,poste,note:''});
+  [0,1,2,3,4].forEach(d=>add(0,0,d,'08:00','15:00','Agent de sécurité'));
+  [0,2,4,6].forEach(d=>add(1,1,d,'07:00','19:00','SSIAP 1'));
+  [0,1,2].forEach(d=>add(2,2,d,'20:00','06:00','Rondier'));
+  [3,4,5].forEach(d=>add(3,2,d,'20:00','06:00','Rondier'));
+  return {settings:{tel:''},agents,sites,shifts,sent:{}};
+}
+let S=store.get(KEY);
+const firstRun=!S; if(!S){S=demo();}
+const save=()=>store.set(KEY,S);
+const agentById=id=>S.agents.find(a=>a.id===id), siteById=id=>S.sites.find(s=>s.id===id);
+const weekShifts=m=>{const f=iso(m),t=iso(addDays(m,6));return S.shifts.filter(s=>s.date>=f&&s.date<=t);};
+
+function issues(m){
+  const out=[],bad=new Set(),f=iso(addDays(m,-1)),t=iso(addDays(m,7));
+  S.agents.forEach(a=>{
+    const l=S.shifts.filter(s=>s.agentId===a.id&&s.date>=f&&s.date<=t).map(s=>({s,r:span(s)})).sort((x,y)=>x.r[0]-y.r[0]);
+    for(let i=1;i<l.length;i++){const p=l[i-1],c=l[i];
+      if(c.r[0]<p.r[1]){out.push(`${fullName(a)} : deux vacations se chevauchent (${fmtDate(c.s.date)})`);bad.add(p.s.id);bad.add(c.s.id);}
+      else if((c.r[0]-p.r[1])/36e5<11){out.push(`${fullName(a)} : moins de 11 h de repos avant ${fmtDate(c.s.date)}`);bad.add(c.s.id);}}
+    const h=weekShifts(m).filter(s=>s.agentId===a.id).reduce((x,s)=>x+hours(s),0);
+    if(h>48)out.push(`${fullName(a)} : ${fmtH(h)} cette semaine (plus de 48 h)`);
+  });
+  return{out,bad};
+}
+
+/* ---------- Planning ---------- */
+let week=monday(new Date()), day=(new Date().getDay()+6)%7;
+function renderPlanning(){
+  $('#weekLbl').textContent=$('#weekLbl2').textContent=weekLabel(week);
+  const ws=weekShifts(week),{out,bad}=issues(week),todayS=iso(new Date());
+  $('#dayStrip').innerHTML=JOURS.map((j,i)=>{const d=addDays(week,i),n=ws.filter(s=>s.date===iso(d)).length;
+    return `<button class="${i===day?'on':''} ${iso(d)===todayS?'today':''}" data-day="${i}"><span class="d">${j.slice(0,3)}</span><span class="n">${d.getDate()}</span><span class="c">${n?n+' vac.':'·'}</span></button>`;}).join('');
+  const ds=iso(addDays(week,day));
+  const list=ws.filter(s=>s.date===ds).sort((a,b)=>a.debut.localeCompare(b.debut));
+  $('#dayList').innerHTML=`<div class="divider">${JOURS[day]} ${fmtDate(ds).split(' ').slice(1).join(' ')}</div>`+(list.length?list.map(s=>{const st=siteById(s.siteId);
+    return `<div class="card shift ${bad.has(s.id)?'warn':''}" style="--c:${st?.couleur||'#888'}" data-id="${s.id}"><div class="h">${s.debut}<small>→ ${s.fin} · ${fmtH(hours(s))}</small></div><div><b>${esc(fullName(agentById(s.agentId)))}</b><div class="s">${esc(st?.nom||'?')}${s.poste?' · '+esc(s.poste):''}</div>${bad.has(s.id)?'<div class="warnmsg">⚠ À vérifier (repos / chevauchement)</div>':''}</div></div>`;}).join(''):`<div class="empty">Aucune vacation ce jour.<br>Appuyez sur <b class="goldtext">+</b> pour en ajouter une.</div>`);
+  // grille PC
+  let h=`<thead><tr><th class="who">Agent</th>${JOURS.map((j,i)=>{const d=addDays(week,i);return `<th class="${iso(d)===todayS?'today':''}">${j.slice(0,3)}<b>${d.getDate()}</b></th>`}).join('')}<th>Total</th></tr></thead><tbody>`;
+  S.agents.forEach(a=>{const mine=ws.filter(s=>s.agentId===a.id),tot=mine.reduce((x,s)=>x+hours(s),0);
+    h+=`<tr><td class="who"><b>${esc(fullName(a))}</b><small>${esc(a.qualifs||'')}</small></td>`;
+    for(let i=0;i<7;i++){const d=iso(addDays(week,i));h+=`<td class="cell" data-date="${d}" data-agent="${a.id}">`+mine.filter(s=>s.date===d).sort((x,y)=>x.debut.localeCompare(y.debut)).map(s=>{const st=siteById(s.siteId);return `<div class="chip ${bad.has(s.id)?'warn':''}" style="--c:${st?.couleur||'#888'}" data-id="${s.id}"><b>${s.debut}–${s.fin}</b>${esc(st?.nom||'')}</div>`}).join('')+`</td>`;}
+    h+=`<td class="tot" style="${tot>48?'color:var(--red)':''}">${tot?fmtH(tot):'—'}</td></tr>`;});
+  $('#grid').innerHTML=h+'</tbody>';
+  const now=new Date(),on=S.shifts.filter(s=>{const[a,b]=span(s);return a<=now&&now<b;});
+  $('#nowBar').innerHTML=`<span class="t"><span class="dot"></span>En poste maintenant</span>`+(on.length?on.map(s=>{const st=siteById(s.siteId);return `<span class="pill" style="--c:${st?.couleur||'#888'}"><i></i><b>${esc(fullName(agentById(s.agentId)))}</b> ${esc(st?.nom||'')} <span class="muted">→ ${s.fin}</span></span>`}).join(''):'<span class="muted" style="font-size:13px">Personne en poste à cette heure.</span>');
+  $('#alerts').classList.toggle('hidden',!out.length);
+  $('#alerts').innerHTML=`<b style="color:var(--red);font-size:12px;letter-spacing:.14em;text-transform:uppercase">⚠ À vérifier</b><ul style="margin:6px 0 0;padding-left:18px">${out.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`;
+}
+$('#dayStrip').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=+b.dataset.day;renderPlanning();}};
+$('#dayList').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openShift(S.shifts.find(s=>s.id===c.dataset.id));};
+$('#grid').onclick=e=>{const c=e.target.closest('.chip');if(c)return openShift(S.shifts.find(s=>s.id===c.dataset.id));const td=e.target.closest('td.cell');if(td)openShift(null,{date:td.dataset.date,agentId:td.dataset.agent});};
+$$('[data-nav]').forEach(b=>b.onclick=()=>{week=addDays(week,7*+b.dataset.nav);renderAll();});
+$('#dupWeek').onclick=()=>{const ws=weekShifts(week);if(!ws.length)return toast('Semaine vide');const nx=weekShifts(addDays(week,7)).length;
+  if(nx&&!confirm(`La semaine suivante a déjà ${nx} vacation(s). Ajouter quand même ?`))return;
+  ws.forEach(s=>S.shifts.push({...s,id:uid(),date:iso(addDays(fromIso(s.date),7))}));save();week=addDays(week,7);renderAll();toast(`${ws.length} vacations copiées`);};
+
+/* ---------- Vacation ---------- */
+let editing=null;
+function openShift(sh,preset={}){
+  if(!S.agents.length||!S.sites.length){toast('Ajoutez d\'abord un agent et un site');return;}
+  editing=sh;const f=$('#fShift');
+  f.agentId.innerHTML=S.agents.map(a=>`<option value="${a.id}">${esc(fullName(a))}</option>`).join('');
+  f.siteId.innerHTML=S.sites.map(s=>`<option value="${s.id}">${esc(s.nom)}</option>`).join('');
+  const v=sh||Object.assign({agentId:S.agents[0].id,siteId:S.sites[0].id,date:iso(addDays(week,day)),debut:'08:00',fin:'20:00',poste:'',note:''},preset);
+  ['agentId','siteId','date','debut','fin','poste','note'].forEach(k=>f[k].value=v[k]||'');
+  $('#dShiftT').textContent=sh?'Modifier la vacation':'Nouvelle vacation';
+  $('#delShift').classList.toggle('hidden',!sh);$('#repeatBox').classList.toggle('hidden',!!sh);
+  $('#repeatDays').innerHTML=JOURS.map((j,i)=>`<label><input type="checkbox" value="${i}">${j.slice(0,2)}</label>`).join('');
+  $('#dShift').showModal();
+}
+$('#fShift').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target;
+  const v={agentId:f.agentId.value,siteId:f.siteId.value,date:f.date.value,debut:f.debut.value,fin:f.fin.value,poste:f.poste.value.trim(),note:f.note.value.trim()};
+  if(editing)Object.assign(editing,v);else{S.shifts.push({id:uid(),...v});const m=monday(fromIso(v.date));$$('#repeatDays input:checked').forEach(c=>{const d=iso(addDays(m,+c.value));if(d!==v.date)S.shifts.push({id:uid(),...v,date:d});});}
+  save();renderAll();toast('Enregistré');});
+$('#delShift').onclick=()=>{S.shifts=S.shifts.filter(s=>s!==editing);save();$('#dShift').close();renderAll();toast('Supprimé');};
+$('#fab').onclick=()=>openShift(null);
+
+/* ---------- Envoi WhatsApp ---------- */
+async function encode(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));let out,p='j';
+  if(window.CompressionStream){try{out=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());p='z';}catch(e){}}
+  out=out||bytes;let bin='';out.forEach(b=>bin+=String.fromCharCode(b));
+  return p+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function decode(str){
+  const p=str[0],b=atob(str.slice(1).replace(/-/g,'+').replace(/_/g,'/'));const bytes=Uint8Array.from(b,c=>c.charCodeAt(0));
+  const raw=p==='z'?new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):bytes;
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+function agentPayload(a,m){
+  const ws=weekShifts(m).filter(s=>s.agentId===a.id).sort((x,y)=>(x.date+x.debut).localeCompare(y.date+y.debut));
+  return {v:1,a:fullName(a),tel:S.settings.tel||'',w:iso(m),s:ws.map(s=>{const st=siteById(s.siteId)||{};return[s.date,s.debut,s.fin,st.nom||'',st.adresse||'',s.poste||'',[s.note,st.consignes].filter(Boolean).join(' · '),st.couleur||'#c99a5c'];})};
+}
+function planText(p){
+  const m=fromIso(p.w);let t='';
+  for(let i=0;i<7;i++){const d=addDays(m,i),ds=iso(d),cs=p.s.filter(x=>x[0]===ds);
+    t+=`${JOURS[i].slice(0,3)} ${d.getDate()}/${pad(d.getMonth()+1)} : `+(cs.length?cs.map(x=>`${x[1]}-${x[2]} ${x[3]}`).join(' + '):'repos')+'\n';}
+  return t;
+}
+async function sendTo(a){
+  const p=agentPayload(a,week);
+  const base=location.href.split('#')[0].split('?')[0];
+  const link=base+'#p='+await encode(p);
+  const msg=`Bonjour ${a.prenom}, voici ton planning HELIX SÉCURITÉ pour la semaine du ${weekLabel(week)} :\n\n${planText(p)}\nDétail, adresses et consignes :\n${link}`;
+  const tel=phoneIntl(a.tel);
+  S.sent[a.id+'|'+iso(week)]=Date.now();save();renderEquipe();
+  if(tel) location.href=`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
+  else if(navigator.share){navigator.share({text:msg}).catch(()=>{});}
+  else{try{await navigator.clipboard.writeText(msg);toast('Message copié');}catch(e){prompt('Copiez le message :',msg);}}
+}
+function renderEquipe(){
+  const ws=weekShifts(week);
+  $('#agentList').innerHTML=S.agents.map(a=>{const mine=ws.filter(s=>s.agentId===a.id),h=mine.reduce((x,s)=>x+hours(s),0),sent=S.sent[a.id+'|'+iso(week)];
+    return `<div class="card agent"><div class="top"><div class="avatar">${esc((a.prenom[0]||'')+((a.nom||'')[0]||''))}</div><div style="flex:1;min-width:0"><b>${esc(fullName(a))}</b><div class="sum">${mine.length} vacation${mine.length>1?'s':''} · ${fmtH(h)}${a.tel?'':' · <span style="color:#f0a088">pas de numéro</span>'}</div></div><button class="btn sm ghost" data-edit="${a.id}">Modifier</button></div>
+    <div class="acts"><button class="btn wa" data-send="${a.id}">Envoyer sur WhatsApp</button><button class="btn sm" data-see="${a.id}">Aperçu</button></div>${sent?`<div class="sent">✓ Envoyé le ${new Date(sent).toLocaleDateString('fr-FR')} à ${new Date(sent).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`:''}</div>`;}).join('')||'<div class="empty">Aucun agent.</div>';
+}
+$('#agentList').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.send)sendTo(agentById(t.dataset.send));
+  if(t.dataset.edit)openAgent(agentById(t.dataset.edit));
+  if(t.dataset.see){showAgent(agentPayload(agentById(t.dataset.see),week),true);}};
+
+/* ---------- Agents & sites ---------- */
+let editA=null,editS=null;
+function openAgent(a){editA=a;const f=$('#fAgent');['prenom','nom','tel','qualifs'].forEach(k=>f[k].value=a?.[k]||'');$('#delAgent').classList.toggle('hidden',!a);$('#dAgent').showModal();}
+function openSite(s){editS=s;const f=$('#fSite');['nom','adresse','consignes'].forEach(k=>f[k].value=s?.[k]||'');f.couleur.value=s?.couleur||PALETTE[S.sites.length%PALETTE.length];$('#delSite').classList.toggle('hidden',!s);$('#dSite').showModal();}
+$('#newAgent').onclick=()=>openAgent(null);$('#newSite').onclick=()=>openSite(null);
+$('#fAgent').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target,v={};['prenom','nom','tel','qualifs'].forEach(k=>v[k]=f[k].value.trim());if(editA)Object.assign(editA,v);else S.agents.push({id:uid(),...v});save();renderAll();});
+$('#fSite').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target,v={};['nom','adresse','consignes','couleur'].forEach(k=>v[k]=f[k].value.trim());if(editS)Object.assign(editS,v);else S.sites.push({id:uid(),...v});save();renderAll();});
+$('#delAgent').onclick=()=>{if(!confirm(`Supprimer ${fullName(editA)} et ses vacations ?`))return;S.shifts=S.shifts.filter(s=>s.agentId!==editA.id);S.agents=S.agents.filter(a=>a!==editA);save();$('#dAgent').close();renderAll();};
+$('#delSite').onclick=()=>{if(!confirm(`Supprimer ${editS.nom} et ses vacations ?`))return;S.shifts=S.shifts.filter(s=>s.siteId!==editS.id);S.sites=S.sites.filter(s=>s!==editS);save();$('#dSite').close();renderAll();};
+function renderSites(){$('#siteList').innerHTML=S.sites.map(s=>`<div class="card site" data-s="${s.id}"><div class="swatch" style="--c:${s.couleur}"></div><div><b>${esc(s.nom)}</b><div class="muted" style="font-size:13px">${esc(s.adresse||'Pas d\'adresse')}</div>${s.consignes?`<div class="muted" style="font-size:12.5px;margin-top:4px">${esc(s.consignes)}</div>`:''}</div></div>`).join('')||'<div class="empty">Aucun site.</div>';}
+$('#siteList').onclick=e=>{const c=e.target.closest('[data-s]');if(c)openSite(siteById(c.dataset.s));};
+
+/* ---------- Réglages ---------- */
+$('#setTel').oninput=e=>{S.settings.tel=e.target.value;save();};
+$('#exportJson').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download=`helix-planning-${iso(new Date())}.json`;l.click();};
+$('#importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.agents||!d.shifts)throw 0;S=d;S.sent=S.sent||{};S.settings=S.settings||{};save();renderAll();toast('Planning restauré');}catch(_){alert('Fichier invalide');}});};
+$('#clearShifts').onclick=()=>{if(confirm('Effacer toutes les vacations ? (agents et sites conservés)')){S.shifts=[];S.sent={};save();renderAll();}};
+$('#clearAll').onclick=()=>{if(confirm('Tout effacer : agents, sites et vacations ?')){S={settings:{tel:S.settings.tel||''},agents:[],sites:[],shifts:[],sent:{}};save();renderAll();}};
+
+/* ---------- Vue agent ---------- */
+let A=null,aIdx=0;
+function showAgent(p,preview){
+  document.body.classList.add('agentmode');$('#hdrK').textContent='Mon planning';
+  $('#backMgr').classList.toggle('hidden',!store.get(KEY)&&!preview);
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-agent'));
+  A={list:[p],preview};aIdx=0;
+  if(!preview){const st=store.get(AKEY)||{weeks:{}};A.list=Object.values(st.weeks).sort((a,b)=>a.w.localeCompare(b.w));aIdx=A.list.findIndex(x=>x.w===p.w);}
+  renderAgentWeek();window.scrollTo(0,0);
+}
+function renderAgentWeek(){
+  const p=A.list[aIdx],m=fromIso(p.w),now=new Date(),todayS=iso(now);
+  const all=A.list.flatMap(x=>x.s).map(x=>{const r=span({date:x[0],debut:x[1],fin:x[2]});return{x,r};}).sort((a,b)=>a.r[0]-b.r[0]);
+  const cur=all.find(o=>o.r[0]<=now&&now<o.r[1]),nx=cur||all.find(o=>o.r[0]>now);
+  const maps=a=>a?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}">📍 ${esc(a)}</a>`:'';
+  $('#hero').innerHTML=`<div class="k">Planning individuel</div><h1 class="goldtext">${esc(p.a)}</h1><div class="next"><div class="k" style="color:var(--gold);letter-spacing:.24em;text-transform:uppercase">${cur?'En poste maintenant':'Prochaine vacation'}</div>${nx?`<div class="when goldtext">${cur?'jusqu\'à '+nx.x[2]:fmtDate(nx.x[0])+' · '+nx.x[1]}</div><div style="font-weight:600">${esc(nx.x[3])}${nx.x[5]?` <span class="muted" style="font-weight:500">· ${esc(nx.x[5])}</span>`:''}</div><div style="font-size:13px;margin-top:3px">${maps(nx.x[4])}</div>`:'<div class="when">Aucune vacation prévue</div>'}</div>`;
+  $('#aWeekNav').classList.remove('hidden');$('#aWeekLbl').textContent='Semaine du '+weekLabel(m);
+  $('#aPrev').disabled=aIdx<=0;$('#aNext').disabled=aIdx>=A.list.length-1;
+  $('#aPrev').style.opacity=aIdx<=0?.3:1;$('#aNext').style.opacity=aIdx>=A.list.length-1?.3:1;
+  const tot=p.s.reduce((t,x)=>t+hours({date:x[0],debut:x[1],fin:x[2]}),0);
+  $('#sumbar').innerHTML=`<div><b class="goldtext">${fmtH(tot)}</b><span>Heures</span></div><div><b class="goldtext">${p.s.length}</b><span>Vacations</span></div><div><b class="goldtext">${new Set(p.s.map(x=>x[3])).size}</b><span>Sites</span></div>`;
+  $('#agentWeek').innerHTML=JOURS.map((j,i)=>{const d=addDays(m,i),ds=iso(d),cs=p.s.filter(x=>x[0]===ds);
+    return `<div class="card dayrow ${ds===todayS?'today':''}"><div class="dn">${j}<b>${d.getDate()} ${MOIS[d.getMonth()]}</b></div>${cs.length?cs.map(x=>`<div class="vac" style="--c:${x[7]}"><div class="h goldtext">${x[1]} – ${x[2]}</div><div class="s">${esc(x[3])}${x[5]?` <span class="muted" style="font-weight:500">· ${esc(x[5])}</span>`:''}</div>${x[4]?`<div class="a">${maps(x[4])}</div>`:''}${x[6]?`<div class="note">${esc(x[6])}</div>`:''}</div>`).join(''):'<div class="repos">Repos</div>'}</div>`;}).join('');
+  const tel=phoneIntl(p.tel);
+  $('#confirmBtn').classList.toggle('hidden',!tel||A.preview);
+  $('#confirmBtn').onclick=()=>{location.href=`https://wa.me/${tel}?text=${encodeURIComponent(`✅ ${p.a} : planning de la semaine du ${weekLabel(m)} bien reçu.`)}`;};
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('#installTip').classList.toggle('hidden',standalone||A.preview);
+  $('#installTip').innerHTML=`<b class="goldtext serif">Garder mon planning sur mon téléphone</b><div class="muted" style="margin-top:4px">${ios?'Dans Safari : bouton <b>Partager</b> ⬆️ puis <b>« Sur l\'écran d\'accueil »</b>.':'Dans Chrome : menu <b>⋮</b> puis <b>« Ajouter à l\'écran d\'accueil »</b>.'} Chaque nouveau lien reçu sur WhatsApp met votre planning à jour.</div>`;
+}
+$('#aPrev').onclick=()=>{if(aIdx>0){aIdx--;renderAgentWeek();}};
+$('#aNext').onclick=()=>{if(aIdx<A.list.length-1){aIdx++;renderAgentWeek();}};
+$('#backMgr').onclick=()=>{document.body.classList.remove('agentmode');$('#hdrK').textContent='Planning des agents';$('#backMgr').classList.add('hidden');show(A?.preview?'equipe':'planning');};
+
+/* ---------- Navigation ---------- */
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').classList.toggle('hidden',v!=='planning');if(v==='reglages')$('#setTel').value=S.settings.tel||'';window.scrollTo(0,0);}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function renderAll(){renderPlanning();renderEquipe();renderSites();}
+
+async function boot(){
+  const m=location.hash.match(/^#p=(.+)$/);
+  if(m){
+    try{const p=await decode(m[1]);const st=store.get(AKEY)||{weeks:{}};st.weeks[p.w]=p;
+      const keys=Object.keys(st.weeks).sort();while(keys.length>8)delete st.weeks[keys.shift()];
+      store.set(AKEY,st);history.replaceState(null,'',location.pathname);renderAll();showAgent(p,false);return;}
+    catch(e){alert('Lien de planning illisible. Demandez au responsable de le renvoyer.');}
+  }
+  const ag=store.get(AKEY);
+  if(ag&&Object.keys(ag.weeks).length&&!store.get(KEY)){
+    const l=Object.values(ag.weeks).sort((a,b)=>a.w.localeCompare(b.w));const cur=iso(monday(new Date()));
+    renderAll();showAgent(l.find(x=>x.w===cur)||l[l.length-1],false);return;
+  }
+  if(firstRun)save();
+  renderAll();
+}
+boot();
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#p='))boot();});
+setInterval(()=>{if(!document.body.classList.contains('agentmode'))renderPlanning();},60000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
