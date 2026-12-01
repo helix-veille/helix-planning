@@ -14,6 +14,8 @@
 <title>Helix Sécurité — Planning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#0a0a08; --panel:#16120d; --panel2:#1f1913;
@@ -177,6 +179,16 @@ dialog .ft{padding:12px 18px calc(14px + var(--safe-b));border-top:1px solid var
 .line .act{display:flex;gap:6px;flex:none}
 .ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:var(--panel2);text-decoration:none;font-size:16px;cursor:pointer;color:var(--text);padding:0}
 .ic.wa{background:var(--wa);border-color:var(--wa)}
+.login{max-width:420px;margin:30px auto;padding:26px 22px;text-align:center}
+.login img{width:88px;-webkit-mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 62%,transparent 100%)}
+.login .k{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-top:8px}
+.login form{text-align:left;margin-top:16px}
+.lerr{color:#f0b39f;font-size:13px;min-height:1em;margin:10px 0 0}
+.sync{color:var(--muted)}.sync.on{color:var(--ok)}.sync.warn{color:var(--gold)}.sync.ko{color:var(--red)}
+.onboard{padding:18px;margin-bottom:14px}
+.onboard ol{margin:10px 0 14px;padding-left:20px;color:#d9cdb9}
+.onboard li{margin:5px 0}
+body.locked nav.bottom,body.locked .fab,body.locked #toVeille{display:none}
 .count{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:4px 2px 8px}
 body.agentmode nav.bottom,body.agentmode .fab,body.agentmode #toVeille{display:none}
 body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
@@ -197,6 +209,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
     <div class="lbl" id="weekLbl"></div>
     <button class="btn ghost" data-nav="1">›</button>
   </div>
+  <div class="card onboard hidden" id="onboard"></div>
   <div class="daystrip" id="dayStrip"></div>
   <div class="card now" id="nowBar"></div>
   <div class="card alertbox hidden" id="alerts"></div>
@@ -253,6 +266,10 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
   <h2 class="t goldtext">Réglages</h2>
   <div class="divider"></div>
   <div class="card" style="padding:16px;margin-bottom:12px">
+    <label class="f">Compte</label>
+    <div class="row"><div style="flex:1;min-width:0"><b id="acctMail" style="word-break:break-all"></b><div style="font-size:12.5px;margin-top:2px">Planning partagé entre les dirigeants · <span id="syncState" class="sync">—</span></div></div><button class="btn sm" id="logout">Déconnexion</button></div>
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:12px">
     <label class="f">Votre numéro (pour que les agents confirment)</label>
     <input id="setTel" type="tel" placeholder="06 12 34 56 78">
   </div>
@@ -279,6 +296,23 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
   <div id="agentWeek"></div>
   <button class="btn wa block" id="confirmBtn" style="margin-top:12px">✓ Confirmer la réception au responsable</button>
   <div class="card install" id="installTip"></div>
+  <p style="text-align:center;margin-top:22px"><a href="#" id="toLogin" class="muted" style="font-size:12px">Espace dirigeants</a></p>
+</section>
+
+<!-- CONNEXION -->
+<section class="view" id="v-login">
+  <div class="card login">
+    <img src="logo.jpg" alt="">
+    <div class="k">Espace dirigeants</div>
+    <h2 class="t goldtext">Helix Planning</h2>
+    <p class="muted" id="loginTxt">Connectez-vous avec la même adresse e-mail qu'Helix Veille. Vous recevrez un code par e-mail, sans mot de passe.</p>
+    <form id="loginForm">
+      <div id="emailBox"><label class="f" for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+      <div id="codeBox" class="hidden" style="margin-top:12px"><label class="f" for="lCode">Code reçu par e-mail</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div>
+      <button class="btn gold block" id="lBtn" style="margin-top:14px">Recevoir mon code</button>
+      <p class="lerr" id="lErr"></p>
+    </form>
+  </div>
 </section>
 </main>
 
@@ -357,21 +391,30 @@ function span(s){const a=new Date(s.date+'T'+s.debut),b=new Date(s.date+'T'+s.fi
 const hours=s=>{const[a,b]=span(s);return(b-a)/36e5;};
 function phoneIntl(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='33'+d.slice(1);return d;}
 
-/* ---------- Exemple de départ ---------- */
-function demo(){
-  const agents=[['Karim','B.','ADS, SST'],['Yanis','M.','SSIAP 1'],['Sofiane','D.','ADS'],['Mehdi','R.','ADS']].map(([prenom,nom,qualifs])=>({id:uid(),prenom,nom,tel:'',qualifs}));
-  const sites=[['Supermarché Centre','Brignoles','#c99a5c','Tenue costume. Prise de poste à l\'accueil.'],['Résidence Les Oliviers','Saint-Maximin-la-Sainte-Baume','#4c9a8f','Badge à récupérer à l\'accueil.'],['Chantier ZAC','Brignoles','#5b7fbf','Rondes toutes les 2 h, main courante.']].map(([nom,adresse,couleur,consignes])=>({id:uid(),nom,adresse,couleur,consignes}));
-  const m=monday(new Date()),shifts=[];
-  const add=(a,s,d,debut,fin,poste)=>shifts.push({id:uid(),agentId:agents[a].id,siteId:sites[s].id,date:iso(addDays(m,d)),debut,fin,poste,note:''});
-  [0,1,2,3,4].forEach(d=>add(0,0,d,'08:00','15:00','Agent de sécurité'));
-  [0,2,4,6].forEach(d=>add(1,1,d,'07:00','19:00','SSIAP 1'));
-  [0,1,2].forEach(d=>add(2,2,d,'20:00','06:00','Rondier'));
-  [3,4,5].forEach(d=>add(3,2,d,'20:00','06:00','Rondier'));
-  return {settings:{tel:''},agents,sites,shifts,sent:{}};
-}
-let S=store.get(KEY);
-const firstRun=!S; if(!S){S=demo();}
-const save=()=>store.set(KEY,S);
+/* ---------- Données partagées : base Supabase d'Helix Veille, mêmes accès ---------- */
+const EMPTY=()=>({settings:{tel:''},agents:[],sites:[],shifts:[],sent:{}});
+const normalize=d=>Object.assign(EMPTY(),d||{});
+const CACHE_KEY='helix-planning-cache-v2';
+let S=normalize(store.get(CACHE_KEY));
+const CFG=window.HELIX_CONFIG||{};
+const DB={sb:null,user:null,rev:null,timer:null,
+  get ok(){return !!(window.supabase&&CFG.supabaseUrl&&CFG.supabaseAnonKey);},
+  client(){if(!this.sb&&this.ok)this.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);return this.sb;},
+  async session(){const sb=this.client();if(!sb)return null;const{data}=await sb.auth.getSession();this.user=data.session?.user||null;return this.user;},
+  async member(){const r=await this.sb.rpc('est_membre');return r.data===true;},
+  async load(){const{data,error}=await this.sb.from('planning').select('data').eq('id',1).maybeSingle();if(error)throw error;return data;},
+  push(){clearTimeout(this.timer);setSync('warn','Enregistrement…');this.timer=setTimeout(async()=>{
+    S._rev=this.rev=uid();
+    const{error}=await this.sb.from('planning').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:this.user?.email||''});
+    if(error){setSync('ko','Non enregistré');toast('Enregistrement impossible : '+error.message);}else setSync('on','À jour');},350);},
+  subscribe(){this.sb.channel('planning-live').on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{
+    const d=p.new&&p.new.data;if(!d||d._rev===this.rev)return;applyRemote(d);}).subscribe(st=>{if(st==='SUBSCRIBED')setSync('on','À jour');});}
+};
+let remoteWaiting=null;
+function applyRemote(d){if($$('dialog[open]').length){remoteWaiting=d;return;}S=normalize(d);store.set(CACHE_KEY,S);renderAll();toast('Planning mis à jour');}
+$$('dialog').forEach(dl=>dl.addEventListener('close',()=>{if(remoteWaiting){const d=remoteWaiting;remoteWaiting=null;applyRemote(d);}}));
+function setSync(cls,txt){const e=$('#syncState');if(e){e.className='sync '+cls;e.textContent=txt;}}
+const save=()=>{store.set(CACHE_KEY,S);if(DB.user)DB.push();};
 const agentById=id=>S.agents.find(a=>a.id===id), siteById=id=>S.sites.find(s=>s.id===id);
 const weekShifts=m=>{const f=iso(m),t=iso(addDays(m,6));return S.shifts.filter(s=>s.date>=f&&s.date<=t);};
 
@@ -393,6 +436,9 @@ let week=monday(new Date()), day=(new Date().getDay()+6)%7;
 function renderPlanning(){
   $('#weekLbl').textContent=$('#weekLbl2').textContent=weekLabel(week);
   const ws=weekShifts(week),{out,bad}=issues(week),todayS=iso(new Date());
+  const fresh=!S.agents.length||!S.sites.length;
+  $('#onboard').classList.toggle('hidden',!fresh);
+  if(fresh)$('#onboard').innerHTML=`<b class="goldtext serif" style="font-size:17px">Bienvenue sur Helix Planning</b><ol><li>${S.agents.length?'✓ ':''}Ajoutez vos agents (nom et numéro WhatsApp)</li><li>${S.sites.length?'✓ ':''}Ajoutez vos sites (adresse, contact sur place)</li><li>Créez les vacations avec le bouton <b class="goldtext">+</b></li><li>Envoyez à chaque agent son planning sur WhatsApp</li></ol><button class="btn gold" onclick="show('carnet');setCarnet('${S.agents.length?'sites':'agents'}')">Ouvrir le Carnet</button>`;
   $('#dayStrip').innerHTML=JOURS.map((j,i)=>{const d=addDays(week,i),n=ws.filter(s=>s.date===iso(d)).length;
     return `<button class="${i===day?'on':''} ${iso(d)===todayS?'today':''}" data-day="${i}"><span class="d">${j.slice(0,3)}</span><span class="n">${d.getDate()}</span><span class="c">${n?n+' vac.':'·'}</span></button>`;}).join('');
   const ds=iso(addDays(week,day));
@@ -521,7 +567,7 @@ $('#pickContacts').onclick=async()=>{
 /* ---------- Réglages ---------- */
 $('#setTel').oninput=e=>{S.settings.tel=e.target.value;save();};
 $('#exportJson').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download=`helix-planning-${iso(new Date())}.json`;l.click();};
-$('#importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.agents||!d.shifts)throw 0;S=d;S.sent=S.sent||{};S.settings=S.settings||{};save();renderAll();toast('Planning restauré');}catch(_){alert('Fichier invalide');}});};
+$('#importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.agents||!d.shifts)throw 0;if(!confirm('Remplacer le planning partagé par ce fichier ? (pour tous les dirigeants)'))return;S=d;S.sent=S.sent||{};S.settings=S.settings||{};save();renderAll();toast('Planning restauré');}catch(_){alert('Fichier invalide');}});};
 $('#clearShifts').onclick=()=>{if(confirm('Effacer toutes les vacations ? (agents et sites conservés)')){S.shifts=[];S.sent={};save();renderAll();}};
 $('#clearAll').onclick=()=>{if(confirm('Tout effacer : agents, sites et vacations ?')){S={settings:{tel:S.settings.tel||''},agents:[],sites:[],shifts:[],sent:{}};save();renderAll();}};
 
@@ -529,7 +575,8 @@ $('#clearAll').onclick=()=>{if(confirm('Tout effacer : agents, sites et vacation
 let A=null,aIdx=0;
 function showAgent(p,preview){
   document.body.classList.add('agentmode');$('#hdrK').textContent='Mon planning';
-  $('#backMgr').classList.toggle('hidden',!store.get(KEY)&&!preview);
+  $('#backMgr').classList.toggle('hidden',!DB.user&&!preview);
+  $('#toLogin').classList.toggle('hidden',!!DB.user||preview);
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-agent'));
   A={list:[p],preview};aIdx=0;
   if(!preview){const st=store.get(AKEY)||{weeks:{}};A.list=Object.values(st.weeks).sort((a,b)=>a.w.localeCompare(b.w));aIdx=A.list.findIndex(x=>x.w===p.w);}
@@ -557,28 +604,72 @@ function renderAgentWeek(){
 }
 $('#aPrev').onclick=()=>{if(aIdx>0){aIdx--;renderAgentWeek();}};
 $('#aNext').onclick=()=>{if(aIdx<A.list.length-1){aIdx++;renderAgentWeek();}};
-$('#backMgr').onclick=()=>{document.body.classList.remove('agentmode');$('#hdrK').textContent='Planning des agents';$('#backMgr').classList.add('hidden');show(A?.preview?'equipe':'planning');};
+$('#backMgr').onclick=()=>{if(!DB.user)return showLogin();document.body.classList.remove('agentmode');$('#hdrK').textContent='Planning des agents';$('#backMgr').classList.add('hidden');show(A?.preview?'equipe':'planning');};
 
 /* ---------- Navigation ---------- */
 function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').classList.toggle('hidden',v!=='planning');if(v==='reglages')$('#setTel').value=S.settings.tel||'';window.scrollTo(0,0);}
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function renderAll(){renderPlanning();renderEquipe();renderSites();}
 
+/* ---------- Connexion (mêmes accès qu'Helix Veille) ---------- */
+let loginStep='email';
+function showLogin(reason){
+  document.body.classList.add('locked');document.body.classList.remove('agentmode');
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-login'));
+  if(reason==='notmember'){
+    $('#loginTxt').innerHTML=`L'adresse <b>${esc(DB.user?.email||'')}</b> n'a pas accès au planning. Demandez à un dirigeant de l'ajouter.`;
+    $('#emailBox').classList.add('hidden');$('#lEmail').required=false;$('#lBtn').textContent='Changer d\'adresse';loginStep='logout';
+  }
+  if(reason==='offline'){$('#loginTxt').textContent='Pas de connexion internet. Réessayez dans un instant.';}
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#lErr').textContent='';
+  if(loginStep==='logout'){await DB.sb.auth.signOut();location.reload();return;}
+  if(!DB.client()){$('#lErr').textContent='Pas de connexion internet.';return;}
+  const email=$('#lEmail').value.trim();
+  try{
+    if(loginStep==='email'){
+      const{error}=await DB.sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;
+      loginStep='code';$('#codeBox').classList.remove('hidden');$('#lBtn').textContent='Valider le code';$('#lCode').focus();
+      $('#lErr').textContent='Code envoyé : regardez vos e-mails (et les indésirables).';
+    }else{
+      const{data,error}=await DB.sb.auth.verifyOtp({email,token:$('#lCode').value.trim(),type:'email'});if(error)throw error;
+      DB.user=data.user;startManager();
+    }
+  }catch(err){const msg=String(err&&(err.message||err.code)||'');
+    $('#lErr').textContent=loginStep==='code'?'Code incorrect ou expiré.':(err&&err.status===429)||/rate limit|too many|security purposes/i.test(msg)?'Trop de mails envoyés cette heure-ci. Réessayez plus tard, ou utilisez le code du dernier mail reçu.':'Envoi impossible : '+msg;}
+});
+$('#logout').onclick=async()=>{if(!confirm('Se déconnecter ? (cela déconnecte aussi Helix Veille sur ce téléphone)'))return;await DB.sb.auth.signOut();location.reload();};
+$('#toLogin').onclick=e=>{e.preventDefault();showLogin();};
+
+async function startManager(){
+  if(!(await DB.member())){showLogin('notmember');return;}
+  document.body.classList.remove('locked','agentmode');$('#hdrK').textContent='Planning des agents';
+  $('#acctMail').textContent=DB.user.email;renderAll();show('planning');
+  try{const row=await DB.load();
+    if(row&&row.data){S=normalize(row.data);store.set(CACHE_KEY,S);setSync('on','À jour');}
+    else{S=EMPTY();save();}
+  }catch(e){setSync('ko','Hors ligne');toast('Base injoignable : '+(e.message||''));}
+  renderAll();DB.subscribe();
+}
+
 async function boot(){
+  try{localStorage.removeItem(KEY);}catch(e){}
   const m=location.hash.match(/^#p=(.+)$/);
   if(m){
     try{const p=await decode(m[1]);const st=store.get(AKEY)||{weeks:{}};st.weeks[p.w]=p;
       const keys=Object.keys(st.weeks).sort();while(keys.length>8)delete st.weeks[keys.shift()];
-      store.set(AKEY,st);history.replaceState(null,'',location.pathname);renderAll();showAgent(p,false);return;}
+      store.set(AKEY,st);history.replaceState(null,'',location.pathname);showAgent(p,false);return;}
     catch(e){alert('Lien de planning illisible. Demandez au responsable de le renvoyer.');}
   }
+  const user=DB.ok?await DB.session().catch(()=>null):null;
+  if(user)return startManager();
   const ag=store.get(AKEY);
-  if(ag&&Object.keys(ag.weeks).length&&!store.get(KEY)){
+  if(ag&&Object.keys(ag.weeks).length){
     const l=Object.values(ag.weeks).sort((a,b)=>a.w.localeCompare(b.w));const cur=iso(monday(new Date()));
-    renderAll();showAgent(l.find(x=>x.w===cur)||l[l.length-1],false);return;
+    showAgent(l.find(x=>x.w===cur)||l[l.length-1],false);return;
   }
-  if(firstRun)save();
-  renderAll();
+  showLogin(DB.ok?null:'offline');
 }
 boot();
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#p='))boot();});
