@@ -164,6 +164,20 @@ dialog .ft{padding:12px 18px calc(14px + var(--safe-b));border-top:1px solid var
 .toast.on{opacity:1;transform:translateX(-50%)}
 .alertbox{padding:12px 14px;margin-bottom:14px;border-color:rgba(224,98,60,.5)}
 .alertbox li{color:#f0b39f;font-size:13px;margin:3px 0}
+.seg{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.seg button{flex:1;background:none;border:none;padding:10px;color:var(--muted);font-weight:600;cursor:pointer}
+.seg button.on{background:var(--grad);color:#1a1208}
+.quick{padding:14px;display:grid;gap:10px;margin-bottom:16px}
+.qh{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.q2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px}
+.line .info{flex:1;min-width:0}
+.line .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .info div{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .act{display:flex;gap:6px;flex:none}
+.ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:var(--panel2);text-decoration:none;font-size:16px;cursor:pointer;color:var(--text);padding:0}
+.ic.wa{background:var(--wa);border-color:var(--wa)}
+.count{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:4px 2px 8px}
 body.agentmode nav.bottom,body.agentmode .fab,body.agentmode #toVeille{display:none}
 body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 </style>
@@ -206,12 +220,32 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
   <button class="btn block" id="newAgent" style="margin-top:6px">+ Ajouter un agent</button>
 </section>
 
-<!-- SITES -->
-<section class="view" id="v-sites">
-  <h2 class="t goldtext">Sites</h2>
+<!-- CARNET -->
+<section class="view" id="v-carnet">
+  <h2 class="t goldtext">Carnet</h2>
   <div class="divider"></div>
-  <div id="siteList"></div>
-  <button class="btn block" id="newSite" style="margin-top:6px">+ Ajouter un site</button>
+  <div class="seg" id="carnetSeg"><button data-c="agents" class="on">Agents</button><button data-c="sites">Sites</button></div>
+
+  <div id="c-agents">
+    <form class="card quick" id="qAgent" autocomplete="off">
+      <div class="qh">Ajouter un agent</div>
+      <div class="q2"><input name="prenom" placeholder="Prénom" required><input name="nom" placeholder="Nom"></div>
+      <input name="tel" type="tel" inputmode="tel" placeholder="Numéro WhatsApp (06 12 34 56 78)">
+      <div class="row"><button class="btn gold" type="submit">+ Ajouter</button><button class="btn hidden" type="button" id="pickContacts">📇 Depuis mes contacts</button></div>
+    </form>
+    <div id="carnetAgents"></div>
+  </div>
+
+  <div id="c-sites" class="hidden">
+    <form class="card quick" id="qSite" autocomplete="off">
+      <div class="qh">Ajouter un site</div>
+      <input name="nom" placeholder="Nom du site" required>
+      <input name="adresse" placeholder="Adresse (pour l'itinéraire de l'agent)">
+      <div class="q2"><input name="contactNom" placeholder="Contact sur place"><input name="contactTel" type="tel" inputmode="tel" placeholder="Son numéro"></div>
+      <button class="btn gold" type="submit">+ Ajouter</button>
+    </form>
+    <div id="siteList"></div>
+  </div>
 </section>
 
 <!-- RÉGLAGES -->
@@ -253,7 +287,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 <nav class="bottom" id="nav">
   <button data-v="planning" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Planning</button>
   <button data-v="equipe"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Envoyer</button>
-  <button data-v="sites"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Sites</button>
+  <button data-v="carnet"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M5 7H3M5 12H3M5 17H3"/><circle cx="11.5" cy="10" r="2.5"/><path d="M7.5 17c.6-2 2.2-3 4-3s3.4 1 4 3"/></svg>Carnet</button>
   <button data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
 </nav>
 
@@ -290,6 +324,8 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
   <div class="bd">
     <div class="full"><label class="f">Nom du site</label><input name="nom" required></div>
     <div class="full"><label class="f">Adresse</label><input name="adresse" placeholder="Pour l'itinéraire de l'agent"></div>
+    <div><label class="f">Contact sur place</label><input name="contactNom" placeholder="Nom"></div>
+    <div><label class="f">Son numéro</label><input name="contactTel" type="tel" inputmode="tel"></div>
     <div class="full"><label class="f">Consignes permanentes</label><textarea name="consignes" rows="2"></textarea></div>
     <div><label class="f">Couleur</label><input name="couleur" type="color" style="height:44px;padding:4px"></div>
   </div>
@@ -418,7 +454,7 @@ async function decode(str){
 }
 function agentPayload(a,m){
   const ws=weekShifts(m).filter(s=>s.agentId===a.id).sort((x,y)=>(x.date+x.debut).localeCompare(y.date+y.debut));
-  return {v:1,a:fullName(a),tel:S.settings.tel||'',w:iso(m),s:ws.map(s=>{const st=siteById(s.siteId)||{};return[s.date,s.debut,s.fin,st.nom||'',st.adresse||'',s.poste||'',[s.note,st.consignes].filter(Boolean).join(' · '),st.couleur||'#c99a5c'];})};
+  return {v:1,a:fullName(a),tel:S.settings.tel||'',w:iso(m),s:ws.map(s=>{const st=siteById(s.siteId)||{};return[s.date,s.debut,s.fin,st.nom||'',st.adresse||'',s.poste||'',[s.note,st.consignes].filter(Boolean).join(' · '),st.couleur||'#c99a5c',st.contactNom||'',st.contactTel||''];})};
 }
 function planText(p){
   const m=fromIso(p.w);let t='';
@@ -451,14 +487,36 @@ $('#agentList').onclick=async e=>{const t=e.target.closest('button');if(!t)retur
 /* ---------- Agents & sites ---------- */
 let editA=null,editS=null;
 function openAgent(a){editA=a;const f=$('#fAgent');['prenom','nom','tel','qualifs'].forEach(k=>f[k].value=a?.[k]||'');$('#delAgent').classList.toggle('hidden',!a);$('#dAgent').showModal();}
-function openSite(s){editS=s;const f=$('#fSite');['nom','adresse','consignes'].forEach(k=>f[k].value=s?.[k]||'');f.couleur.value=s?.couleur||PALETTE[S.sites.length%PALETTE.length];$('#delSite').classList.toggle('hidden',!s);$('#dSite').showModal();}
-$('#newAgent').onclick=()=>openAgent(null);$('#newSite').onclick=()=>openSite(null);
+function openSite(s){editS=s;const f=$('#fSite');['nom','adresse','consignes','contactNom','contactTel'].forEach(k=>f[k].value=s?.[k]||'');f.couleur.value=s?.couleur||PALETTE[S.sites.length%PALETTE.length];$('#delSite').classList.toggle('hidden',!s);$('#dSite').showModal();}
+$('#newAgent').onclick=()=>{show('carnet');setCarnet('agents');setTimeout(()=>$('#qAgent').prenom.focus(),50);};
 $('#fAgent').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target,v={};['prenom','nom','tel','qualifs'].forEach(k=>v[k]=f[k].value.trim());if(editA)Object.assign(editA,v);else S.agents.push({id:uid(),...v});save();renderAll();});
-$('#fSite').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target,v={};['nom','adresse','consignes','couleur'].forEach(k=>v[k]=f[k].value.trim());if(editS)Object.assign(editS,v);else S.sites.push({id:uid(),...v});save();renderAll();});
+$('#fSite').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=e.target,v={};['nom','adresse','consignes','couleur','contactNom','contactTel'].forEach(k=>v[k]=f[k].value.trim());if(editS)Object.assign(editS,v);else S.sites.push({id:uid(),...v});save();renderAll();});
 $('#delAgent').onclick=()=>{if(!confirm(`Supprimer ${fullName(editA)} et ses vacations ?`))return;S.shifts=S.shifts.filter(s=>s.agentId!==editA.id);S.agents=S.agents.filter(a=>a!==editA);save();$('#dAgent').close();renderAll();};
 $('#delSite').onclick=()=>{if(!confirm(`Supprimer ${editS.nom} et ses vacations ?`))return;S.shifts=S.shifts.filter(s=>s.siteId!==editS.id);S.sites=S.sites.filter(s=>s!==editS);save();$('#dSite').close();renderAll();};
-function renderSites(){$('#siteList').innerHTML=S.sites.map(s=>`<div class="card site" data-s="${s.id}"><div class="swatch" style="--c:${s.couleur}"></div><div><b>${esc(s.nom)}</b><div class="muted" style="font-size:13px">${esc(s.adresse||'Pas d\'adresse')}</div>${s.consignes?`<div class="muted" style="font-size:12.5px;margin-top:4px">${esc(s.consignes)}</div>`:''}</div></div>`).join('')||'<div class="empty">Aucun site.</div>';}
-$('#siteList').onclick=e=>{const c=e.target.closest('[data-s]');if(c)openSite(siteById(c.dataset.s));};
+/* ---------- Carnet ---------- */
+const telLink=t=>`tel:${String(t).replace(/[^\d+]/g,'')}`;
+function renderSites(){
+  $('#siteList').innerHTML=`<div class="count">${S.sites.length} site${S.sites.length>1?'s':''}</div>`+(S.sites.map(s=>`<div class="card line"><div class="swatch" style="--c:${s.couleur}"></div><div class="info"><b>${esc(s.nom)}</b><div>${esc(s.adresse||'Pas d\'adresse')}</div>${s.contactNom||s.contactTel?`<div>👤 ${esc(s.contactNom||'Contact')}${s.contactTel?' · '+esc(s.contactTel):''}</div>`:''}</div><div class="act">${s.adresse?`<a class="ic" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.adresse)}" title="Itinéraire">📍</a>`:''}${s.contactTel?`<a class="ic" href="${telLink(s.contactTel)}" title="Appeler le contact">📞</a>`:''}<button class="ic" data-s="${s.id}" title="Modifier">✎</button></div></div>`).join('')||'<div class="empty">Aucun site pour l\'instant.</div>');
+  $('#carnetAgents').innerHTML=`<div class="count">${S.agents.length} agent${S.agents.length>1?'s':''}</div>`+(S.agents.map(a=>{const t=phoneIntl(a.tel);return `<div class="card line"><div class="avatar">${esc((a.prenom[0]||'')+((a.nom||'')[0]||''))}</div><div class="info"><b>${esc(fullName(a))}</b><div>${a.tel?esc(a.tel):'<span style="color:#f0a088">Pas de numéro</span>'}</div></div><div class="act">${a.tel?`<a class="ic" href="${telLink(a.tel)}" title="Appeler">📞</a><a class="ic wa" target="_blank" rel="noopener" href="https://wa.me/${t}" title="WhatsApp">💬</a>`:''}<button class="ic" data-a="${a.id}" title="Modifier">✎</button></div></div>`;}).join('')||'<div class="empty">Aucun agent pour l\'instant.</div>');
+}
+function setCarnet(c){$$('#carnetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));$('#c-agents').classList.toggle('hidden',c!=='agents');$('#c-sites').classList.toggle('hidden',c!=='sites');}
+$$('#carnetSeg button').forEach(b=>b.onclick=()=>setCarnet(b.dataset.c));
+$('#siteList').onclick=e=>{const c=e.target.closest('button[data-s]');if(c)openSite(siteById(c.dataset.s));};
+$('#carnetAgents').onclick=e=>{const c=e.target.closest('button[data-a]');if(c)openAgent(agentById(c.dataset.a));};
+const telTaken=t=>{const d=phoneIntl(t);return d&&S.agents.some(a=>phoneIntl(a.tel)===d);};
+$('#qAgent').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v={prenom:f.prenom.value.trim(),nom:f.nom.value.trim(),tel:f.tel.value.trim(),qualifs:''};
+  if(!v.prenom)return;if(telTaken(v.tel))return toast('Ce numéro est déjà dans le carnet');
+  S.agents.push({id:uid(),...v});save();renderAll();f.reset();f.prenom.focus();toast(`${v.prenom} ajouté`);});
+$('#qSite').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v={nom:f.nom.value.trim(),adresse:f.adresse.value.trim(),contactNom:f.contactNom.value.trim(),contactTel:f.contactTel.value.trim(),consignes:'',couleur:PALETTE[S.sites.length%PALETTE.length]};
+  if(!v.nom)return;S.sites.push({id:uid(),...v});save();renderAll();f.reset();f.nom.focus();toast(`${v.nom} ajouté`);});
+if('contacts' in navigator&&'ContactsManager' in window){$('#pickContacts').classList.remove('hidden');}
+$('#pickContacts').onclick=async()=>{
+  try{const list=await navigator.contacts.select(['name','tel'],{multiple:true});let n=0;
+    list.forEach(c=>{const full=(c.name&&c.name[0]||'').trim(),tel=(c.tel&&c.tel[0]||'').trim();if(!full&&!tel)return;if(telTaken(tel))return;
+      const parts=full.split(/\s+/);S.agents.push({id:uid(),prenom:parts.shift()||'Agent',nom:parts.join(' '),tel,qualifs:''});n++;});
+    save();renderAll();toast(n?`${n} agent${n>1?'s':''} ajouté${n>1?'s':''}`:'Aucun nouvel agent');}
+  catch(e){}
+};
 
 /* ---------- Réglages ---------- */
 $('#setTel').oninput=e=>{S.settings.tel=e.target.value;save();};
@@ -489,7 +547,7 @@ function renderAgentWeek(){
   const tot=p.s.reduce((t,x)=>t+hours({date:x[0],debut:x[1],fin:x[2]}),0);
   $('#sumbar').innerHTML=`<div><b class="goldtext">${fmtH(tot)}</b><span>Heures</span></div><div><b class="goldtext">${p.s.length}</b><span>Vacations</span></div><div><b class="goldtext">${new Set(p.s.map(x=>x[3])).size}</b><span>Sites</span></div>`;
   $('#agentWeek').innerHTML=JOURS.map((j,i)=>{const d=addDays(m,i),ds=iso(d),cs=p.s.filter(x=>x[0]===ds);
-    return `<div class="card dayrow ${ds===todayS?'today':''}"><div class="dn">${j}<b>${d.getDate()} ${MOIS[d.getMonth()]}</b></div>${cs.length?cs.map(x=>`<div class="vac" style="--c:${x[7]}"><div class="h goldtext">${x[1]} – ${x[2]}</div><div class="s">${esc(x[3])}${x[5]?` <span class="muted" style="font-weight:500">· ${esc(x[5])}</span>`:''}</div>${x[4]?`<div class="a">${maps(x[4])}</div>`:''}${x[6]?`<div class="note">${esc(x[6])}</div>`:''}</div>`).join(''):'<div class="repos">Repos</div>'}</div>`;}).join('');
+    return `<div class="card dayrow ${ds===todayS?'today':''}"><div class="dn">${j}<b>${d.getDate()} ${MOIS[d.getMonth()]}</b></div>${cs.length?cs.map(x=>`<div class="vac" style="--c:${x[7]}"><div class="h goldtext">${x[1]} – ${x[2]}</div><div class="s">${esc(x[3])}${x[5]?` <span class="muted" style="font-weight:500">· ${esc(x[5])}</span>`:''}</div>${x[4]?`<div class="a">${maps(x[4])}</div>`:''}${x[8]||x[9]?`<div class="a">👤 Sur place : ${esc(x[8]||'contact')}${x[9]?` · <a href="${telLink(x[9])}">${esc(x[9])}</a>`:''}</div>`:''}${x[6]?`<div class="note">${esc(x[6])}</div>`:''}</div>`).join(''):'<div class="repos">Repos</div>'}</div>`;}).join('');
   const tel=phoneIntl(p.tel);
   $('#confirmBtn').classList.toggle('hidden',!tel||A.preview);
   $('#confirmBtn').onclick=()=>{location.href=`https://wa.me/${tel}?text=${encodeURIComponent(`✅ ${p.a} : planning de la semaine du ${weekLabel(m)} bien reçu.`)}`;};
