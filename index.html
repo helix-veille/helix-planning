@@ -402,16 +402,53 @@ const DB={sb:null,user:null,rev:null,timer:null,
   client(){if(!this.sb&&this.ok)this.sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);return this.sb;},
   async session(){const sb=this.client();if(!sb)return null;const{data}=await sb.auth.getSession();this.user=data.session?.user||null;return this.user;},
   async member(){const r=await this.sb.rpc('est_membre');return r.data===true;},
+  base:null,dirty:false,busy:false,
   async load(){const{data,error}=await this.sb.from('planning').select('data').eq('id',1).maybeSingle();if(error)throw error;return data;},
-  push(){clearTimeout(this.timer);setSync('warn','Enregistrement…');this.timer=setTimeout(async()=>{
-    S._rev=this.rev=uid();
-    const{error}=await this.sb.from('planning').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:this.user?.email||''});
-    if(error){setSync('ko','Non enregistré');toast('Enregistrement impossible : '+error.message);}else setSync('on','À jour');},350);},
+  push(){this.dirty=true;clearTimeout(this.timer);setSync('warn','Enregistrement…');this.timer=setTimeout(()=>this.flush(),350);},
+  async flush(){
+    if(this.busy){this.timer=setTimeout(()=>this.flush(),300);return;}
+    this.busy=true;
+    try{
+      // Relit la version en ligne : si un autre gérant a modifié entre-temps, on fusionne au lieu d'écraser.
+      const row=await this.load();const remote=row&&row.data?normalize(row.data):null;
+      if(remote&&this.base&&remote._rev!==this.base._rev){S=merge3(this.base,S,remote);}
+      S._rev=this.rev=uid();this.dirty=false;
+      const{error}=await this.sb.from('planning').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:this.user?.email||''});
+      if(error)throw error;
+      this.base=clone(S);store.set(CACHE_KEY,S);renderAll();setSync('on','À jour');
+    }catch(e){this.dirty=true;setSync('ko','Non enregistré');toast('Enregistrement impossible : '+(e.message||'réseau'));}
+    finally{this.busy=false;}
+  },
   subscribe(){this.sb.channel('planning-live').on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{
-    const d=p.new&&p.new.data;if(!d||d._rev===this.rev)return;applyRemote(d);}).subscribe(st=>{if(st==='SUBSCRIBED')setSync('on','À jour');});}
+    const d=p.new&&p.new.data;if(!d||d._rev===this.rev)return;applyRemote(normalize(d));}).subscribe(st=>{if(st==='SUBSCRIBED')setSync('on','À jour');});},
+  async refresh(){ // au retour sur l'appli (téléphone sorti de veille)
+    if(!this.user)return;try{const row=await this.load();if(row&&row.data&&row.data._rev!==(this.base&&this.base._rev))applyRemote(normalize(row.data),true);}catch(e){}
+  }
 };
+const clone=o=>JSON.parse(JSON.stringify(o));
+/* Fusion à trois versions : base = dernière version commune, mine = mes changements, theirs = version en ligne */
+function merge3(base,mine,theirs){
+  const out=clone(theirs);
+  ['agents','sites','shifts'].forEach(k=>{
+    const B=new Map((base[k]||[]).map(x=>[x.id,JSON.stringify(x)])),M=new Map((mine[k]||[]).map(x=>[x.id,x]));
+    let list=out[k]||[];
+    B.forEach((_,id)=>{if(!M.has(id))list=list.filter(x=>x.id!==id);});                // supprimé chez moi
+    M.forEach((x,id)=>{const s=JSON.stringify(x);if(B.get(id)===s)return;               // inchangé chez moi
+      const i=list.findIndex(y=>y.id===id);if(i>=0)list[i]=x;else list.push(x);});        // ajouté ou modifié chez moi
+    out[k]=list;
+  });
+  if(JSON.stringify(mine.settings)!==JSON.stringify(base.settings))out.settings=mine.settings;
+  out.sent=Object.assign({},theirs.sent,mine.sent);
+  return out;
+}
 let remoteWaiting=null;
-function applyRemote(d){if($$('dialog[open]').length){remoteWaiting=d;return;}S=normalize(d);store.set(CACHE_KEY,S);renderAll();toast('Planning mis à jour');}
+function applyRemote(d,quiet){
+  if($$('dialog[open]').length){remoteWaiting=d;return;}
+  S=DB.dirty&&DB.base?merge3(DB.base,S,d):d;   // si j'ai un enregistrement en attente, je garde mes changements
+  DB.base=clone(d);store.set(CACHE_KEY,S);renderAll();if(!quiet)toast('Planning mis à jour');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)DB.refresh();});
+window.addEventListener('online',()=>{if(DB.dirty)DB.push();else DB.refresh();});
 $$('dialog').forEach(dl=>dl.addEventListener('close',()=>{if(remoteWaiting){const d=remoteWaiting;remoteWaiting=null;applyRemote(d);}}));
 function setSync(cls,txt){const e=$('#syncState');if(e){e.className='sync '+cls;e.textContent=txt;}}
 const save=()=>{store.set(CACHE_KEY,S);if(DB.user)DB.push();};
@@ -647,8 +684,8 @@ async function startManager(){
   document.body.classList.remove('locked','agentmode');$('#hdrK').textContent='Planning des agents';
   $('#acctMail').textContent=DB.user.email;renderAll();show('planning');
   try{const row=await DB.load();
-    if(row&&row.data){S=normalize(row.data);store.set(CACHE_KEY,S);setSync('on','À jour');}
-    else{S=EMPTY();save();}
+    if(row&&row.data){S=normalize(row.data);DB.base=clone(S);store.set(CACHE_KEY,S);setSync('on','À jour');}
+    else{S=EMPTY();DB.base=clone(S);save();}
   }catch(e){setSync('ko','Hors ligne');toast('Base injoignable : '+(e.message||''));}
   renderAll();DB.subscribe();
 }
