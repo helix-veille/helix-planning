@@ -73,6 +73,25 @@ input{width:100%;background:#0c0a08;border:3px solid var(--line);color:#fff;bord
 .check input{width:28px;height:28px}
 .dsub{font-size:16px;color:var(--mut);margin:14px 0 6px;font-weight:700}
 .settings{display:flex;flex-wrap:wrap;gap:10px}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tabs button{border:3px solid var(--line);background:var(--card);color:#fff;border-radius:14px;padding:12px 16px;font-size:18px;font-weight:800;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#140f09;border-color:var(--gold)}
+.tbl{display:grid;grid-template-columns:repeat(7,1fr) 76px;border:2px solid #555;border-radius:10px;overflow:hidden;background:#fff;color:#111}
+.tbl .th{background:var(--gold);color:#140f09;font-weight:800;text-align:center;font-size:14px;padding:8px 2px;border-right:1px solid #8a6a3a}
+.tbl .num{background:#cfcfcf;text-align:center;font-size:20px;font-weight:700;padding:4px 0;border-top:2px solid #555;border-right:1px solid #999}
+.tbl .cell{min-height:86px;padding:6px 4px;text-align:center;font-size:14px;font-weight:800;border-right:1px solid #999;cursor:pointer;display:flex;flex-direction:column;gap:4px;justify-content:flex-start}
+.tbl .cell:hover{background:#fff6e6}
+.tbl .cell.empty,.tbl .num.empty{background:#f1f1f1;cursor:default}
+.tbl .num.empty{background:#cfcfcf}
+.tbl .repos{color:#777;font-weight:800}
+.tbl .ln{line-height:1.25}
+.tbl .ln small{display:block;font-weight:600;font-size:13px}
+.tbl .who{display:inline-block;border-radius:5px;padding:0 5px;color:#111;margin-bottom:1px}
+.tbl .tot{background:#eee;border-top:2px solid #555;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.tbl .totn{background:#cfcfcf;border-top:2px solid #555}
+.grand{margin:14px auto 0;background:#cfcfcf;color:#111;border-radius:10px;padding:14px 26px;font-size:24px;font-weight:800;width:max-content}
+@media(max-width:600px){.tbl{grid-template-columns:repeat(7,1fr) 44px}.tbl .th{font-size:10px}.tbl .cell{font-size:10px;min-height:70px;padding:4px 2px}.tbl .ln small{font-size:9px}.tbl .num{font-size:15px}.tbl .tot{font-size:14px}.tabs button{font-size:16px;padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -81,14 +100,15 @@ input{width:100%;background:#0c0a08;border:3px solid var(--line);color:#fff;bord
 
   <div class="help">
     <b>Comment ça marche :</b><br>
-    <b>1.</b> Le planning de <b>toute l'équipe</b> s'affiche en dessous.<br>
+    <b>1.</b> Le planning s'affiche en dessous : <b>toute l'équipe</b>, ou touche le nom d'un agent pour voir le sien.<br>
     <b>2.</b> Touche un <b>jour</b> pour y mettre un agent (ou en retirer un).<br>
     <b>3.</b> En bas, appuie sur le <b>bouton vert</b> de chaque agent : il reçoit <b>son planning en PDF</b> sur WhatsApp.
   </div>
 
   <div class="month"><button class="nav" id="prev" aria-label="Mois précédent">‹</button><h2 id="mLabel"></h2><button class="nav" id="next" aria-label="Mois suivant">›</button></div>
-  <div class="cal" id="cal"></div>
-  <p class="total" id="total"></p>
+  <div class="tabs" id="tabs"></div>
+  <div class="tbl" id="cal"></div>
+  <div class="grand" id="total"></div>
 
   <div class="step"><span>✓</span>Envoyer à chacun son planning</div>
   <div class="agsend" id="sendList"></div>
@@ -177,23 +197,34 @@ async function change(fn){
 const monthShifts=aid=>{const p=iso(cur).slice(0,7);return D.shifts.filter(s=>s.date.startsWith(p)&&(!aid||s.agentId===aid));};
 const sumH=l=>l.reduce((t,s)=>t+hours(s),0);
 
+const up=t=>String(t||'').toUpperCase();
+const hU=t=>(t||'').replace(':','H');
+function weeksOf(){const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));const w=[];for(let k=0;k<6;k++){const d=new Date(start);d.setDate(start.getDate()+k*7);const last=new Date(d);last.setDate(d.getDate()+6);if(k>0&&d.getMonth()!==cur.getMonth()&&last.getMonth()!==cur.getMonth())break;if(d>new Date(cur.getFullYear(),cur.getMonth()+1,0))break;w.push(d);}return w;}
 function render(){
+  if(selA&&!agent(selA))selA=null;
   $('#mLabel').textContent=MOIS[cur.getMonth()]+' '+cur.getFullYear();
-  const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));
-  let h=JOURS.map(j=>`<div class="dh">${j.slice(0,3)}</div>`).join('');
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;
-    const ds=iso(d),out=d.getMonth()!==cur.getMonth();
-    const ss=D.shifts.filter(s=>s.date===ds).sort((a,b)=>a.debut.localeCompare(b.debut));
-    h+=`<div class="day ${out?'out':''}" data-d="${ds}"><div class="dn">${d.getDate()}</div>`+
-      ss.map(s=>{const a=agent(s.agentId);return `<div class="sh" style="background:${a?agentColor(a):'#888'}">${esc(a?.prenom||a?.nom||'?')}<br>${hh(s.debut)}-${hh(s.fin)}</div>`}).join('')+`</div>`;}
+  $('#tabs').innerHTML=`<button class="${!selA?'on':''}" data-t="">Toute l'équipe</button>`+D.agents.map(a=>`<button class="${selA===a.id?'on':''}" data-t="${a.id}">${esc(name(a))}</button>`).join('');
+  let h=JOURS.map(j=>`<div class="th">${j.toUpperCase()}</div>`).join('')+'<div class="th">TOTAL</div>';let grand=0;
+  weeksOf().forEach(ws=>{let wt=0,nums='',cells='';
+    for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const ds=iso(d),inm=d.getMonth()===cur.getMonth();
+      nums+=`<div class="num ${inm?'':'empty'}">${inm?d.getDate():''}</div>`;
+      if(!inm){cells+='<div class="cell empty"></div>';continue;}
+      const ss=D.shifts.filter(s=>s.date===ds&&(!selA||s.agentId===selA)).sort((a,b)=>a.debut.localeCompare(b.debut));wt+=sumH(ss);
+      let inner;
+      if(selA){inner=ss.length?groupBySite(ss).map(g=>`<div class="ln">${esc(up(g.site))}<small>${g.h.join('<br>')}</small></div>`).join(''):'<div class="repos">REPOS</div>';}
+      else inner=ss.map(s=>{const a=agent(s.agentId);return `<div class="ln"><span class="who" style="background:${a?agentColor(a):'#ccc'}">${esc(up(a?.prenom||a?.nom||'?'))}</span><small>${esc(up(site(s.siteId)?.nom||''))}<br>${hU(s.debut)}/${hU(s.fin)}</small></div>`}).join('');
+      cells+=`<div class="cell" data-d="${ds}">${inner}</div>`;}
+    grand+=wt;h+=nums+'<div class="num totn"></div>'+cells+`<div class="tot">${(Math.round(wt*10)/10).toString().replace('.',',')}</div>`;});
   $('#cal').innerHTML=h;
-  const ms=monthShifts();$('#total').textContent=ms.length+' vacation'+(ms.length>1?'s':'')+' · '+fmtH(sumH(ms))+' en '+MOIS[cur.getMonth()].toLowerCase();
+  $('#total').textContent=(Math.round(grand*10)/10).toString().replace('.',',')+'   HEURES'+(selA?'':' · toute l\'équipe');
   $('#sendList').innerHTML=D.agents.map(a=>{const m=monthShifts(a.id);return `<button class="send" data-send="${a.id}"><span>📄 Envoyer à ${esc(name(a))}<small>${m.length} jour${m.length>1?'s':''} · ${fmtH(sumH(m))} en ${MOIS[cur.getMonth()].toLowerCase()}</small></span><span>➜</span></button>`}).join('')||'<p class="help">Ajoutez d\'abord un agent en bas de la page.</p>';
   $('#settings').innerHTML=D.agents.map(a=>`<button class="big" data-ea="${a.id}"><span style="color:${agentColor(a)}">●</span> ${esc(name(a))}<small>${esc(a.tel||'pas de numéro')} · modifier</small></button>`).join('')+
     `<button class="big add" data-ea="+">+ Agent</button>`+
     D.settings.horaires.map(p=>`<button class="big" data-ep="${p.id}">${esc(p.site)}<small>${hh(p.debut)} → ${hh(p.fin)} · modifier</small></button>`).join('')+
     `<button class="big add" data-ep="+">+ Horaire</button>`;
 }
+function groupBySite(ss){const g=[];ss.forEach(s=>{const n=site(s.siteId)?.nom||'';let x=g.find(y=>y.site===n);if(!x){x={site:n,h:[]};g.push(x);}x.h.push(hU(s.debut)+'/'+hU(s.fin));});return g;}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;selA=b.dataset.t||null;dA=selA||dA;render();};
 $('#prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);render();};
 $('#next').onclick=()=>{cur.setMonth(cur.getMonth()+1);render();};
 
@@ -205,7 +236,7 @@ function openDay(ds){
   dDay=ds;const d=new Date(ds+'T12:00'),jn=JOURS[(d.getDay()+6)%7];
   $('#dT').textContent=jn+' '+d.getDate()+' '+MOIS[d.getMonth()].toLowerCase();
   $('#dRepT').textContent='Tous les '+jn.toLowerCase()+'s du mois';$('#dRep').checked=false;
-  dA=dA&&agent(dA)?dA:null;dP=dP&&preset(dP)?dP:(D.settings.horaires.length===1?D.settings.horaires[0].id:null);
+  dA=selA||(dA&&agent(dA)?dA:null);dP=dP&&preset(dP)?dP:(D.settings.horaires.length===1?D.settings.horaires[0].id:null);
   drawDay();$('#dD').showModal();
 }
 function drawDay(){
@@ -251,26 +282,28 @@ let logoData=null;fetch('logo.jpg').then(r=>r.blob()).then(b=>{const fr=new File
 function makePDF(a){
   const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
   const W=297,H=210,label=MOIS[cur.getMonth()]+' '+cur.getFullYear();
-  doc.setFillColor(20,17,14);doc.rect(0,0,W,24,'F');
-  if(logoData)try{doc.addImage(logoData,'JPEG',8,3,18,18);}catch(e){}
-  doc.setTextColor(216,172,108);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('HELIX SÉCURITÉ — PLANNING '+label.toUpperCase(),30,12);
-  doc.setTextColor(255,255,255);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Agent : '+name(a),30,19);
-  const x0=8,top=30,gw=W-16,cw=gw/7;const first=new Date(cur),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
-  let weeks=[];for(let w=0;w<6;w++){const d=new Date(start);d.setDate(start.getDate()+w*7);if(w>=4&&d.getMonth()!==cur.getMonth()&&w>0)break;weeks.push(d);}
-  const rh=(H-top-22-8)/weeks.length;
-  doc.setFontSize(9);doc.setFont('helvetica','bold');
-  JOURS.forEach((j,i)=>{doc.setFillColor(201,160,99);doc.rect(x0+i*cw,top,cw,7,'F');doc.setTextColor(20,17,14);doc.text(j.toUpperCase(),x0+i*cw+cw/2,top+4.8,{align:'center'});});
-  let tot=0,n=0;
-  weeks.forEach((ws,w)=>{for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const x=x0+i*cw,y=top+7+w*rh,inm=d.getMonth()===cur.getMonth();
-    doc.setDrawColor(160);doc.setLineWidth(.2);doc.setFillColor(inm?255:238,inm?255:238,inm?255:238);doc.rect(x,y,cw,rh,'FD');if(!inm)continue;
-    doc.setTextColor(20,17,14);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(String(d.getDate()),x+2,y+4.5);
-    const ss=D.shifts.filter(s=>s.date===iso(d)&&s.agentId===a.id).sort((p,q)=>p.debut.localeCompare(q.debut));if(ss.length)n++;
-    let yy=y+6.5;ss.forEach(s=>{const bh=Math.min(10,(rh-8)/Math.max(ss.length,1)-1);doc.setFillColor(243,230,207);doc.roundedRect(x+1.5,yy,cw-3,bh,1,1,'F');
-      doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(site(s.siteId)?.nom||'',cw-5)[0]||'',x+3,yy+3.6);
-      doc.setFont('helvetica','normal');doc.text(hh(s.debut)+' – '+hh(s.fin),x+3,yy+7.4);yy+=bh+1;tot+=hours(s);});}});
-  doc.setTextColor(20,17,14);doc.setFont('helvetica','bold');doc.setFontSize(10);
-  doc.text('Jours travaillés : '+n+'     Total heures du mois : '+fmtH(tot),8,H-10);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(90);doc.text('Helix Sécurité · Brignoles',W-8,H-10,{align:'right'});
+  if(logoData)try{doc.addImage(logoData,'JPEG',14,8,20,20);}catch(e){}
+  doc.setDrawColor(0);doc.setLineWidth(.3);doc.setTextColor(0);
+  doc.rect(80,10,100,8);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('HELIX SÉCURITÉ  :  '+label.toUpperCase(),83,15.6);
+  doc.rect(80,22,35,6);doc.rect(115,22,45,6);doc.setFontSize(9);doc.text('AGENT :',97.5,26.2,{align:'center'});doc.text(up(a.nom||a.prenom),137.5,26.2,{align:'center'});
+  const x0=14,top=36,tw=W-28,tc=26,cw=(tw-tc)/7,hdr=6;
+  doc.setFillColor(224,181,116);doc.rect(x0,top,tw,hdr,'F');doc.rect(x0,top,tw,hdr);
+  doc.setFontSize(8.5);[...JOURS.map(j=>j.toUpperCase()),'TOTAL'].forEach((t,i)=>{const cx=i<7?x0+i*cw+cw/2:x0+7*cw+tc/2;doc.text(t,cx,top+4.2,{align:'center'});});
+  const weeks=weeksOf(),nh=6,ch=Math.min(22,(H-top-hdr-30)/weeks.length-nh);let y=top+hdr,grand=0;
+  weeks.forEach(ws=>{let wt=0;
+    doc.setFillColor(207,207,207);doc.rect(x0,y,tw,nh,'F');
+    for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const x=x0+i*cw,inm=d.getMonth()===cur.getMonth();
+      doc.setFont('helvetica','normal');doc.setFontSize(10);if(inm)doc.text(String(d.getDate()),x+cw/2,y+4.3,{align:'center'});
+      if(!inm)continue;
+      const ss=D.shifts.filter(s=>s.date===iso(d)&&s.agentId===a.id).sort((p,q)=>p.debut.localeCompare(q.debut));wt+=sumH(ss);
+      doc.setFont('helvetica','bold');doc.setFontSize(7.5);let ty=y+nh+4;
+      if(!ss.length)doc.text('REPOS',x+cw/2,ty,{align:'center'});
+      else groupBySite(ss).forEach(g=>{doc.text(doc.splitTextToSize(up(g.site),cw-2),x+cw/2,ty,{align:'center'});ty+=3.4*doc.splitTextToSize(up(g.site),cw-2).length;g.h.forEach(t=>{doc.text(t,x+cw/2,ty,{align:'center'});ty+=3.4;});});}
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Total',x0+7*cw+3,y+nh+5);doc.text((Math.round(wt*10)/10).toString().replace('.',','),x0+tw-3,y+nh+5,{align:'right'});
+    doc.setLineWidth(.3);doc.rect(x0,y,tw,nh+ch);doc.line(x0,y+nh,x0+tw,y+nh);for(let i=1;i<=7;i++)doc.line(x0+i*cw,y,x0+i*cw,y+nh+ch);doc.line(x0+7*cw+tc/2,y+nh,x0+7*cw+tc/2,y+nh+ch);
+    grand+=wt;y+=nh+ch;});
+  doc.setFillColor(207,207,207);doc.rect(170,y+8,62,9,'F');doc.setFont('helvetica','bold');doc.setFontSize(12);
+  doc.text((Math.round(grand*10)/10).toString().replace('.',','),190,y+14,{align:'center'});doc.text('HEURES',214,y+14,{align:'center'});
   return doc;
 }
 function phoneIntl(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='33'+d.slice(1);return d;}
