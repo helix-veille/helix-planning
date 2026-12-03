@@ -310,7 +310,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
   <div class="divider"></div>
   <div class="card" style="padding:16px;margin-bottom:12px">
     <label class="f">Compte</label>
-    <div class="row"><div style="flex:1;min-width:0"><b id="acctMail" style="word-break:break-all"></b><div style="font-size:12.5px;margin-top:2px">Planning partagé entre les dirigeants · <span id="syncState" class="sync">—</span></div></div><button class="btn sm" id="logout">Déconnexion</button></div>
+    <div class="row"><div style="flex:1;min-width:0"><b id="acctMail" style="word-break:break-all"></b><div style="font-size:12.5px;margin-top:2px">Planning partagé entre les dirigeants · <span id="syncState" class="sync">—</span></div></div><button class="btn sm" id="logout">Changer d'utilisateur</button></div>
   </div>
   <div class="card" style="padding:16px;margin-bottom:12px">
     <label class="f">Votre numéro (pour que les agents confirment)</label>
@@ -452,7 +452,7 @@ const DB={sb:null,user:null,rev:null,timer:null,
       const row=await this.load();const remote=row&&row.data?normalize(row.data):null;
       if(remote&&this.base&&remote._rev!==this.base._rev){S=merge3(this.base,S,remote);}
       S._rev=this.rev=uid();this.dirty=false;
-      const{error}=await this.sb.from('planning').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:this.user?.email||''});
+      const{error}=await this.sb.from('planning').upsert({id:1,data:S,updated_at:new Date().toISOString(),updated_by:qui()||this.user?.email||''});
       if(error)throw error;
       this.base=clone(S);store.set(CACHE_KEY,S);renderAll();setSync('on','À jour');
     }catch(e){this.dirty=true;setSync('ko','Non enregistré');toast('Enregistrement impossible : '+(e.message||'réseau'));}
@@ -461,7 +461,7 @@ const DB={sb:null,user:null,rev:null,timer:null,
   subscribe(){this.sb.channel('planning-live').on('postgres_changes',{event:'*',schema:'public',table:'planning'},p=>{
     const d=p.new&&p.new.data;if(!d||d._rev===this.rev)return;applyRemote(normalize(d));}).subscribe(st=>{if(st==='SUBSCRIBED')setSync('on','À jour');});},
   async refresh(){ // au retour sur l'appli (téléphone sorti de veille)
-    if(!this.user)return;try{const row=await this.load();if(row&&row.data&&row.data._rev!==(this.base&&this.base._rev))applyRemote(normalize(row.data),true);}catch(e){}
+    if(!this.sb)return;try{const row=await this.load();if(row&&row.data&&row.data._rev!==(this.base&&this.base._rev))applyRemote(normalize(row.data),true);}catch(e){}
   }
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -490,7 +490,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)DB.refresh
 window.addEventListener('online',()=>{if(DB.dirty)DB.push();else DB.refresh();});
 $$('dialog').forEach(dl=>dl.addEventListener('close',()=>{if(remoteWaiting){const d=remoteWaiting;remoteWaiting=null;applyRemote(d);}}));
 function setSync(cls,txt){const e=$('#syncState');if(e){e.className='sync '+cls;e.textContent=txt;}}
-const save=()=>{store.set(CACHE_KEY,S);if(DB.user)DB.push();};
+const save=()=>{store.set(CACHE_KEY,S);if(DB.ok)DB.push();};
 const agentById=id=>S.agents.find(a=>a.id===id), siteById=id=>S.sites.find(s=>s.id===id);
 const weekShifts=m=>{const f=iso(m),t=iso(addDays(m,6));return S.shifts.filter(s=>s.date>=f&&s.date<=t);};
 
@@ -728,8 +728,8 @@ function pLabel(p){const f=fromIso(p.w),t=fromIso(pEnd(p));
   return `Du ${f.getDate()} ${MOIS[f.getMonth()]} au ${t.getDate()} ${MOIS[t.getMonth()]} ${t.getFullYear()}`;}
 function showAgent(p,preview){
   document.body.classList.add('agentmode');$('#hdrK').textContent='Mon planning';
-  $('#backMgr').classList.toggle('hidden',!DB.user&&!preview);
-  $('#toLogin').classList.toggle('hidden',!!DB.user||preview);
+  $('#backMgr').classList.toggle('hidden',!DB.ok&&!preview);
+  $('#toLogin').classList.toggle('hidden',true);
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-agent'));
   A={list:[p],preview};aIdx=0;
   if(!preview){const st=store.get(AKEY)||{weeks:{}};A.list=Object.values(st.weeks).sort((a,b)=>(a.w+pEnd(a)).localeCompare(b.w+pEnd(b)));aIdx=Math.max(0,A.list.findIndex(x=>pKey(x)===pKey(p)));}
@@ -774,7 +774,7 @@ function renderAgentWeek(){
 $('#agentWeek').onclick=e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById('ad-'+b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'});};
 $('#aPrev').onclick=()=>{if(aIdx>0){aIdx--;renderAgentWeek();}};
 $('#aNext').onclick=()=>{if(aIdx<A.list.length-1){aIdx++;renderAgentWeek();}};
-$('#backMgr').onclick=()=>{if(!DB.user)return showLogin();document.body.classList.remove('agentmode');$('#hdrK').textContent='Planning des agents';$('#backMgr').classList.add('hidden');show(A?.preview?'equipe':'planning');};
+$('#backMgr').onclick=()=>{document.body.classList.remove('agentmode');$('#hdrK').textContent='Planning des agents';$('#backMgr').classList.add('hidden');show(A?.preview?'equipe':'planning');};
 
 /* ---------- Navigation ---------- */
 function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#fab').classList.toggle('hidden',v!=='planning');if(v==='reglages')$('#setTel').value=S.settings.tel||'';window.scrollTo(0,0);}
@@ -809,15 +809,31 @@ $('#loginForm').addEventListener('submit',async e=>{
   }catch(err){const msg=String(err&&(err.message||err.code)||'');
     $('#lErr').textContent=loginStep==='code'?'Code incorrect ou expiré.':(err&&err.status===429)||/rate limit|too many|security purposes/i.test(msg)?'Trop de mails envoyés cette heure-ci. Réessayez plus tard, ou utilisez le code du dernier mail reçu.':'Envoi impossible : '+msg;}
 });
-$('#logout').onclick=async()=>{if(!confirm('Se déconnecter ?'))return;await DB.sb.auth.signOut();location.reload();};
+$('#logout').onclick=()=>askQui(true);
 $('#toLogin').onclick=e=>{e.preventDefault();showLogin();};
 
+
+/* ---------- Qui utilise l'appli (Jamael, Boumé…) : partagé avec Helix Veille ---------- */
+const qui=()=>{try{return localStorage.getItem('helix-qui')||'';}catch(e){return '';}};
+function askQui(force){
+  if(qui()&&!force)return;
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px';
+  o.innerHTML='<div style="background:#14110d;border:1px solid #c99a5c;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;font-family:Montserrat,sans-serif;color:#fff"><div style="color:#c99a5c;font-weight:800;font-size:18px;margin-bottom:6px">Qui êtes-vous ?</div><p style="font-size:14px;color:#bbb;margin:0 0 16px">Pour savoir qui a fait chaque changement. Demandé une seule fois sur cet appareil.</p><div style="display:flex;flex-direction:column;gap:10px"><button data-q="Jamael" class="btn">Jamael</button><button data-q="Boumé" class="btn">Boumé</button><button data-q="?" class="btn ghost">Autre…</button></div></div>';
+  o.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;let n=b.dataset.q;if(n==='?'){n=(prompt('Votre prénom :')||'').trim();if(!n)return;}try{localStorage.setItem('helix-qui',n);}catch(_){}o.remove();const a=document.getElementById('acctMail');if(a)a.textContent=n;toast('Bonjour '+n);};
+  document.body.appendChild(o);
+}
 async function startManager(){
   DB.client();
   document.body.classList.remove('locked','agentmode');$('#hdrK').textContent='Planning des agents';
-  $('#acctMail').textContent=DB.user?.email||'Accès libre';renderAll();show('planning');
+  askQui();$('#acctMail').textContent=qui()||'Accès libre';renderAll();show('planning');
   try{const row=await DB.load();
-    if(row&&row.data){S=normalize(row.data);DB.base=clone(S);store.set(CACHE_KEY,S);setSync('on','À jour');}
+    if(row&&row.data){
+      const local=normalize(store.get(CACHE_KEY)),remote=normalize(row.data);let added=0;
+      // seulement si cet appareil partait de la même version : sinon un élément absent en ligne a pu être supprimé par l'autre dirigeant
+      if(local._rev&&local._rev===remote._rev)['agents','sites','shifts'].forEach(k=>{const ids=new Set(remote[k].map(x=>x.id));(local[k]||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id)){remote[k].push(x);added++;}});});
+      S=remote;DB.base=clone(normalize(row.data));store.set(CACHE_KEY,S);setSync('on','À jour');
+      if(added){DB.push();toast(added+' modification(s) de cet appareil envoyée(s) à l\'équipe');}
+    }
     else{S=EMPTY();DB.base=clone(S);save();}
   }catch(e){setSync('ko','Hors ligne');toast('Base injoignable : '+(e.message||''));}
   renderAll();DB.subscribe();
