@@ -235,7 +235,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 <header class="top">
   <img src="logo.jpg" alt="Helix Sécurité">
   <div class="brand"><div class="k" id="hdrK">Planning des agents</div><div class="n goldtext">HELIX SÉCURITÉ</div></div>
-  <div class="right"><button class="btn sm ghost hidden" id="backMgr">← Gérant</button><a class="btn sm ghost" id="toVeille" href="/" style="text-decoration:none">← Veille</a></div>
+  <div class="right"><button class="btn sm ghost hidden" id="backMgr">← Gérant</button></div>
 </header>
 
 <main>
@@ -348,7 +348,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
     <img src="logo.jpg" alt="">
     <div class="k">Espace dirigeants</div>
     <h2 class="t goldtext">Helix Planning</h2>
-    <p class="muted" id="loginTxt">Connectez-vous avec la même adresse e-mail qu'Helix Veille. Vous recevrez un code par e-mail, sans mot de passe.</p>
+    <p class="muted" id="loginTxt">Connectez-vous avec votre adresse e-mail. Vous recevrez un code par e-mail, sans mot de passe.</p>
     <form id="loginForm">
       <div id="emailBox"><label class="f" for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
       <div id="codeBox" class="hidden" style="margin-top:12px"><label class="f" for="lCode">Code reçu par e-mail</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div>
@@ -781,7 +781,7 @@ function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
 $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function renderAll(){renderPlanning();renderEquipe();renderSites();}
 
-/* ---------- Connexion (mêmes accès qu'Helix Veille) ---------- */
+/* ---------- Connexion ---------- */
 let loginStep='email';
 function showLogin(reason){
   document.body.classList.add('locked');document.body.classList.remove('agentmode');
@@ -809,7 +809,7 @@ $('#loginForm').addEventListener('submit',async e=>{
   }catch(err){const msg=String(err&&(err.message||err.code)||'');
     $('#lErr').textContent=loginStep==='code'?'Code incorrect ou expiré.':(err&&err.status===429)||/rate limit|too many|security purposes/i.test(msg)?'Trop de mails envoyés cette heure-ci. Réessayez plus tard, ou utilisez le code du dernier mail reçu.':'Envoi impossible : '+msg;}
 });
-$('#logout').onclick=async()=>{if(!confirm('Se déconnecter ? (cela déconnecte aussi Helix Veille sur ce téléphone)'))return;await DB.sb.auth.signOut();location.reload();};
+$('#logout').onclick=async()=>{if(!confirm('Se déconnecter ?'))return;await DB.sb.auth.signOut();location.reload();};
 $('#toLogin').onclick=e=>{e.preventDefault();showLogin();};
 
 async function startManager(){
