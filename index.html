@@ -830,8 +830,11 @@ async function startManager(){
     if(row&&row.data){
       const local=normalize(store.get(CACHE_KEY)),remote=normalize(row.data);let added=0;
       // seulement si cet appareil partait de la même version : sinon un élément absent en ligne a pu être supprimé par l'autre dirigeant
-      if(local._rev&&local._rev===remote._rev)['agents','sites','shifts'].forEach(k=>{const ids=new Set(remote[k].map(x=>x.id));(local[k]||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id)){remote[k].push(x);added++;}});});
+      // récupération unique des saisies restées sur l'appareil à cause de l'ancien bug d'envoi
+      const recover=!localStorage.getItem('hp-recovered-v1');
+      if(recover||(local._rev&&local._rev===remote._rev))['agents','sites','shifts'].forEach(k=>{const ids=new Set(remote[k].map(x=>x.id));(local[k]||[]).forEach(x=>{if(x&&x.id&&!ids.has(x.id)){remote[k].push(x);added++;}});});
       S=remote;DB.base=clone(normalize(row.data));store.set(CACHE_KEY,S);setSync('on','À jour');
+      try{localStorage.setItem('hp-recovered-v1','1');}catch(e){}
       if(added){DB.push();toast(added+' modification(s) de cet appareil envoyée(s) à l\'équipe');}
     }
     else{S=EMPTY();DB.base=clone(S);save();}
