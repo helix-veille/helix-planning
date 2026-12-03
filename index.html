@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
@@ -77,21 +77,24 @@ input{width:100%;background:#0c0a08;border:3px solid var(--line);color:#fff;bord
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .tabs button{border:3px solid var(--line);background:var(--card);color:#fff;border-radius:14px;padding:12px 16px;font-size:18px;font-weight:800;cursor:pointer}
 .tabs button.on{background:var(--gold);color:#140f09;border-color:var(--gold)}
-.tbl{display:grid;grid-template-columns:repeat(7,1fr) 76px;border:2px solid #555;border-radius:10px;overflow:hidden;background:#fff;color:#111}
-.tbl .th{background:var(--gold);color:#140f09;font-weight:800;text-align:center;font-size:14px;padding:8px 2px;border-right:1px solid #8a6a3a}
-.tbl .num{background:#cfcfcf;text-align:center;font-size:20px;font-weight:700;padding:4px 0;border-top:2px solid #555;border-right:1px solid #999}
-.tbl .cell{min-height:86px;padding:6px 4px;text-align:center;font-size:14px;font-weight:800;border-right:1px solid #999;cursor:pointer;display:flex;flex-direction:column;gap:4px;justify-content:flex-start}
-.tbl .cell:hover{background:#fff6e6}
-.tbl .cell.empty,.tbl .num.empty{background:#f1f1f1;cursor:default}
-.tbl .num.empty{background:#cfcfcf}
-.tbl .repos{color:#777;font-weight:800}
-.tbl .ln{line-height:1.25}
-.tbl .ln small{display:block;font-weight:600;font-size:13px}
-.tbl .who{display:inline-block;border-radius:5px;padding:0 5px;color:#111;margin-bottom:1px}
-.tbl .tot{background:#eee;border-top:2px solid #555;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
-.tbl .totn{background:#cfcfcf;border-top:2px solid #555}
-.grand{margin:14px auto 0;background:#cfcfcf;color:#111;border-radius:10px;padding:14px 26px;font-size:24px;font-weight:800;width:max-content}
-@media(max-width:600px){.tbl{grid-template-columns:repeat(7,1fr) 44px}.tbl .th{font-size:10px}.tbl .cell{font-size:10px;min-height:70px;padding:4px 2px}.tbl .ln small{font-size:9px}.tbl .num{font-size:15px}.tbl .tot{font-size:14px}.tabs button{font-size:16px;padding:10px 12px}}
+.tbl{display:grid;grid-template-columns:repeat(7,1fr) 76px;gap:4px}
+.tbl .th{background:linear-gradient(135deg,#a26d36,#f3d49c,#a26d36);color:#140f09;font-weight:800;text-align:center;font-size:13px;letter-spacing:.08em;padding:9px 2px;border-radius:8px}
+.tbl .num{display:none}
+.tbl .cell{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:96px;padding:6px 5px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative}
+.tbl .cell:hover{border-color:var(--gold)}
+.tbl .cell .d{font-size:18px;font-weight:800;color:var(--gold)}
+.tbl .cell.today{border:2px solid var(--gold)}
+.tbl .cell.empty{background:transparent;border-color:transparent;cursor:default}
+.tbl .repos{color:#6f6656;font-weight:700;font-size:12px;letter-spacing:.08em;margin-top:auto;margin-bottom:auto;text-align:center}
+.tbl .ln{border-radius:7px;padding:4px 6px;line-height:1.25;font-weight:800;font-size:12px;color:#140f09;background:#f3e2c4}
+.tbl .ln small{display:block;font-weight:700;font-size:12px}
+.tbl .who{font-weight:800}
+.tbl .tot{background:#1f1a12;border:1px solid #5a4728;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--gold)}
+.tbl .tot small{font-size:11px;color:var(--mut);font-weight:600}
+.grand{margin:16px auto 0;background:linear-gradient(135deg,#a26d36,#f3d49c,#a26d36);color:#140f09;border-radius:14px;padding:14px 30px;font-size:24px;font-weight:800;width:max-content;letter-spacing:.06em}
+.top h1,.month h2,.step,dialog h3{font-family:Cinzel,serif}
+.month h2{color:#f3d49c}
+@media(max-width:600px){.tbl{grid-template-columns:repeat(7,1fr) 40px;gap:3px}.tbl .th{font-size:9px;letter-spacing:0;padding:6px 1px}.tbl .cell{min-height:70px;padding:3px 2px}.tbl .cell .d{font-size:14px}.tbl .ln{font-size:9px;padding:2px 3px}.tbl .ln small{font-size:9px}.tbl .tot{font-size:14px}.tbl .tot small{display:none}.tbl .repos{font-size:8px}.tabs button{font-size:16px;padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -207,14 +210,13 @@ function render(){
   let h=JOURS.map(j=>`<div class="th">${j.toUpperCase()}</div>`).join('')+'<div class="th">TOTAL</div>';let grand=0;
   weeksOf().forEach(ws=>{let wt=0,nums='',cells='';
     for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const ds=iso(d),inm=d.getMonth()===cur.getMonth();
-      nums+=`<div class="num ${inm?'':'empty'}">${inm?d.getDate():''}</div>`;
       if(!inm){cells+='<div class="cell empty"></div>';continue;}
       const ss=D.shifts.filter(s=>s.date===ds&&(!selA||s.agentId===selA)).sort((a,b)=>a.debut.localeCompare(b.debut));wt+=sumH(ss);
       let inner;
-      if(selA){inner=ss.length?groupBySite(ss).map(g=>`<div class="ln">${esc(up(g.site))}<small>${g.h.join('<br>')}</small></div>`).join(''):'<div class="repos">REPOS</div>';}
-      else inner=ss.map(s=>{const a=agent(s.agentId);return `<div class="ln"><span class="who" style="background:${a?agentColor(a):'#ccc'}">${esc(up(a?.prenom||a?.nom||'?'))}</span><small>${esc(up(site(s.siteId)?.nom||''))}<br>${hU(s.debut)}/${hU(s.fin)}</small></div>`}).join('');
-      cells+=`<div class="cell" data-d="${ds}">${inner}</div>`;}
-    grand+=wt;h+=nums+'<div class="num totn"></div>'+cells+`<div class="tot">${(Math.round(wt*10)/10).toString().replace('.',',')}</div>`;});
+      if(selA){const c=agentColor(agent(selA));inner=ss.length?groupBySite(ss).map(g=>`<div class="ln" style="background:${c}">${esc(up(g.site))}<small>${g.h.join('<br>')}</small></div>`).join(''):'<div class="repos">REPOS</div>';}
+      else inner=ss.map(s=>{const a=agent(s.agentId);return `<div class="ln" style="background:${a?agentColor(a):'#ccc'}"><span class="who">${esc(up(a?.prenom||a?.nom||'?'))}</span><small>${esc(up(site(s.siteId)?.nom||''))} · ${hU(s.debut)}/${hU(s.fin)}</small></div>`}).join('');
+      cells+=`<div class="cell ${ds===iso(new Date())?'today':''}" data-d="${ds}"><div class="d">${d.getDate()}</div>${inner}</div>`;}
+    grand+=wt;h+=cells+`<div class="tot">${(Math.round(wt*10)/10).toString().replace('.',',')}<small>heures</small></div>`;});
   $('#cal').innerHTML=h;
   $('#total').textContent=(Math.round(grand*10)/10).toString().replace('.',',')+'   HEURES'+(selA?'':' · toute l\'équipe');
   $('#sendList').innerHTML=D.agents.map(a=>{const m=monthShifts(a.id);return `<button class="send" data-send="${a.id}"><span>📄 Envoyer à ${esc(name(a))}<small>${m.length} jour${m.length>1?'s':''} · ${fmtH(sumH(m))} en ${MOIS[cur.getMonth()].toLowerCase()}</small></span><span>➜</span></button>`}).join('')||'<p class="help">Ajoutez d\'abord un agent en bas de la page.</p>';
