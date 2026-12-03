@@ -59,55 +59,74 @@ input{width:100%;background:#0c0a08;border:3px solid var(--line);color:#fff;bord
 .toast.on{opacity:1}
 @media(max-width:600px){body{font-size:17px}.day{min-height:62px;padding:4px}.dn{font-size:18px}.sh{font-size:11px;padding:2px 3px}.big{font-size:18px;padding:14px 16px}.month h2{font-size:22px}.nav{width:52px;height:52px}}
 </style>
+<style>
+.day .sh{cursor:pointer}
+.agsend{display:flex;flex-direction:column;gap:10px}
+.agsend .send{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:20px;padding:18px 20px}
+.agsend .send small{display:block;font-size:15px;font-weight:600;opacity:.9}
+.list{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700}
+.item .c{width:14px;height:14px;border-radius:50%}
+.item span{flex:1}
+.item button{border:2px solid #7a3a30;background:none;color:#f39a8a;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;cursor:pointer}
+.check{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700;margin-top:16px}
+.check input{width:28px;height:28px}
+.dsub{font-size:16px;color:var(--mut);margin:14px 0 6px;font-weight:700}
+.settings{display:flex;flex-wrap:wrap;gap:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><img src="logo.jpg" alt=""><h1>HELIX PLANNING</h1><div class="sync" id="sync">…</div></div>
 
-  <div class="help" id="help">
-    <b>Mode d'emploi, en 3 étapes :</b><br>
-    <b>1.</b> Touche le nom de l'agent.<br>
-    <b>2.</b> Touche l'horaire (le site et les heures).<br>
-    <b>3.</b> Touche les jours où il travaille dans le calendrier. Ils deviennent dorés.<br>
-    Pour enlever un jour, retouche-le.<br>
-    À la fin, appuie sur le bouton vert : le planning part en PDF sur WhatsApp.<br>Pour modifier ou retirer un agent ou un horaire : <b>appui long</b> dessus (clic droit sur PC).
+  <div class="help">
+    <b>Comment ça marche :</b><br>
+    <b>1.</b> Le planning de <b>toute l'équipe</b> s'affiche en dessous.<br>
+    <b>2.</b> Touche un <b>jour</b> pour y mettre un agent (ou en retirer un).<br>
+    <b>3.</b> En bas, appuie sur le <b>bouton vert</b> de chaque agent : il reçoit <b>son planning en PDF</b> sur WhatsApp.
   </div>
 
-  <div class="step"><span>1</span>Choisis l'agent</div>
-  <div class="btns" id="agents"></div>
-
-  <div class="step"><span>2</span>Choisis l'horaire</div>
-  <div class="btns" id="presets"></div>
-
-  <div class="step"><span>3</span>Touche les jours travaillés</div>
   <div class="month"><button class="nav" id="prev" aria-label="Mois précédent">‹</button><h2 id="mLabel"></h2><button class="nav" id="next" aria-label="Mois suivant">›</button></div>
   <div class="cal" id="cal"></div>
   <p class="total" id="total"></p>
 
-  <div class="step"><span>4</span>Envoie le planning</div>
-  <button class="send" id="send">📄 Envoyer sur WhatsApp</button>
-  <p style="text-align:center"><button class="link" id="seeAll">Voir le planning de tout le monde</button></p>
+  <div class="step"><span>✓</span>Envoyer à chacun son planning</div>
+  <div class="agsend" id="sendList"></div>
+
+  <div class="step" style="font-size:18px;margin-top:34px">⚙ Agents et horaires</div>
+  <div class="settings" id="settings"></div>
 </div>
 
+<!-- Jour -->
+<dialog id="dD"><form method="dialog" id="fD">
+  <h3 id="dT">Jour</h3>
+  <div id="dHave"></div>
+  <div class="dsub">1. Quel agent ?</div>
+  <div class="btns" id="dAg"></div>
+  <div class="dsub">2. Quel horaire ?</div>
+  <div class="btns" id="dPr"></div>
+  <label class="check"><input type="checkbox" id="dRep"><span id="dRepT">Tous les … du mois</span></label>
+  <div class="act"><button class="big" value="x" formnovalidate>Fermer</button><button class="big gold" value="ok" id="dOk">Ajouter</button></div>
+</form></dialog>
+
 <dialog id="dA"><form method="dialog" id="fA">
-  <h3>Nouvel agent</h3>
+  <h3>Agent</h3>
   <label>Prénom</label><input name="p" required>
   <label>Nom</label><input name="n">
   <label>Numéro WhatsApp</label><input name="t" inputmode="tel" placeholder="06 12 34 56 78">
-  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Ajouter</button></div>
+  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Enregistrer</button></div>
   <p style="text-align:center"><button type="button" class="link hidden" id="aDel">Retirer cet agent</button></p>
 </form></dialog>
 
 <dialog id="dP"><form method="dialog" id="fP">
-  <h3>Nouvel horaire</h3>
+  <h3>Horaire</h3>
   <label>Site</label><input name="site" required placeholder="Ex. AVAF">
   <div class="row"><div><label>Début</label><input type="time" name="debut" required value="18:00"></div><div><label>Fin</label><input type="time" name="fin" required value="03:00"></div></div>
-  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Ajouter</button></div>
+  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Enregistrer</button></div>
   <p style="text-align:center"><button type="button" class="link hidden" id="pDel">Retirer cet horaire</button></p>
 </form></dialog>
 
 <div class="toast" id="toast"></div>
-
 <script>
 const CFG={url:"https://ekekuwbbndgctawbgwau.supabase.co",key:"sb_publishable_bOvnXRMypgLhKy7gBtAxrA_fB-5-I0Z"};
 const $=s=>document.querySelector(s);
@@ -156,66 +175,78 @@ async function change(fn){
   catch(e){$('#sync').textContent='Non enregistré';toast('Pas enregistré : vérifie internet');}
 }
 const monthShifts=aid=>{const p=iso(cur).slice(0,7);return D.shifts.filter(s=>s.date.startsWith(p)&&(!aid||s.agentId===aid));};
+const sumH=l=>l.reduce((t,s)=>t+hours(s),0);
 
 function render(){
-  if(selA&&!agent(selA))selA=null;if(selP&&!preset(selP))selP=null;
-  $('#agents').innerHTML=D.agents.map(a=>`<button class="big ${selA===a.id&&!all?'on':''}" data-a="${a.id}">${esc(name(a))}</button>`).join('')+`<button class="big add" data-a="+">+ Agent</button>`;
-  $('#presets').innerHTML=D.settings.horaires.map(p=>`<button class="big ${selP===p.id?'on':''}" data-p="${p.id}">${esc(p.site)}<small>${hh(p.debut)} → ${hh(p.fin)}</small></button>`).join('')+`<button class="big add" data-p="+">+ Horaire</button>`;
   $('#mLabel').textContent=MOIS[cur.getMonth()]+' '+cur.getFullYear();
   const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));
   let h=JOURS.map(j=>`<div class="dh">${j.slice(0,3)}</div>`).join('');
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;
     const ds=iso(d),out=d.getMonth()!==cur.getMonth();
-    const ss=D.shifts.filter(s=>s.date===ds&&(all||s.agentId===selA)).sort((a,b)=>a.debut.localeCompare(b.debut));
-    h+=`<div class="day ${out?'out':''} ${!all&&ss.length?'mine':''}" data-d="${ds}"><div class="dn">${d.getDate()}</div>`+
-      ss.map(s=>{const a=agent(s.agentId);return `<div class="sh" style="background:${a?agentColor(a):'#888'}">${all?esc(a?.prenom||'')+'<br>':''}${esc(site(s.siteId)?.nom||'')}<br>${hh(s.debut)}-${hh(s.fin)}</div>`}).join('')+`</div>`;}
+    const ss=D.shifts.filter(s=>s.date===ds).sort((a,b)=>a.debut.localeCompare(b.debut));
+    h+=`<div class="day ${out?'out':''}" data-d="${ds}"><div class="dn">${d.getDate()}</div>`+
+      ss.map(s=>{const a=agent(s.agentId);return `<div class="sh" style="background:${a?agentColor(a):'#888'}">${esc(a?.prenom||a?.nom||'?')}<br>${hh(s.debut)}-${hh(s.fin)}</div>`}).join('')+`</div>`;}
   $('#cal').innerHTML=h;
-  if(all){const ms=monthShifts();$('#total').textContent='Tout le monde : '+ms.length+' vacations · '+fmtH(ms.reduce((t,s)=>t+hours(s),0));}
-  else if(selA){const ms=monthShifts(selA);$('#total').textContent=name(agent(selA))+' : '+ms.length+' jour'+(ms.length>1?'s':'')+' · '+fmtH(ms.reduce((t,s)=>t+hours(s),0))+' en '+MOIS[cur.getMonth()].toLowerCase();}
-  else $('#total').textContent='Choisis d\'abord un agent (étape 1)';
-  $('#send').textContent=selA&&!all?'📄 Envoyer le planning de '+(agent(selA).prenom||name(agent(selA)))+' sur WhatsApp':'📄 Envoyer sur WhatsApp';
-  $('#seeAll').textContent=all?'Revenir à un seul agent':'Voir le planning de tout le monde';
+  const ms=monthShifts();$('#total').textContent=ms.length+' vacation'+(ms.length>1?'s':'')+' · '+fmtH(sumH(ms))+' en '+MOIS[cur.getMonth()].toLowerCase();
+  $('#sendList').innerHTML=D.agents.map(a=>{const m=monthShifts(a.id);return `<button class="send" data-send="${a.id}"><span>📄 Envoyer à ${esc(name(a))}<small>${m.length} jour${m.length>1?'s':''} · ${fmtH(sumH(m))} en ${MOIS[cur.getMonth()].toLowerCase()}</small></span><span>➜</span></button>`}).join('')||'<p class="help">Ajoutez d\'abord un agent en bas de la page.</p>';
+  $('#settings').innerHTML=D.agents.map(a=>`<button class="big" data-ea="${a.id}"><span style="color:${agentColor(a)}">●</span> ${esc(name(a))}<small>${esc(a.tel||'pas de numéro')} · modifier</small></button>`).join('')+
+    `<button class="big add" data-ea="+">+ Agent</button>`+
+    D.settings.horaires.map(p=>`<button class="big" data-ep="${p.id}">${esc(p.site)}<small>${hh(p.debut)} → ${hh(p.fin)} · modifier</small></button>`).join('')+
+    `<button class="big add" data-ep="+">+ Horaire</button>`;
 }
-
-/* Étape 1 : agents */
-let editAg=null;
-$('#agents').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;
-  if(b.dataset.a==='+'){editAg=null;$('#fA').reset();$('#dA h3').textContent='Nouvel agent';$('#aDel').classList.add('hidden');$('#dA').showModal();return;}
-  all=false;selA=b.dataset.a;render();};
-$('#agents').oncontextmenu=e=>{const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='+')return;e.preventDefault();const a=agent(b.dataset.a);editAg=a;const f=$('#fA');f.p.value=a.prenom||'';f.n.value=a.nom||'';f.t.value=a.tel||'';$('#dA h3').textContent='Modifier l\'agent';$('#aDel').classList.remove('hidden');$('#dA').showModal();};
-$('#fA').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fA');const v={prenom:f.p.value.trim(),nom:f.n.value.trim(),tel:f.t.value.trim()};const ed=editAg;
-  if(ed)change(X=>{const a=X.agents.find(x=>x.id===ed.id);if(a)Object.assign(a,v);});
-  else{const id=uid();change(X=>X.agents.push({id,...v,qualifs:''}));selA=id;all=false;}toast('Agent enregistré');});
-$('#aDel').onclick=()=>{const a=editAg;if(!confirm('Retirer '+name(a)+' et tous ses jours ?'))return;$('#dA').close();change(X=>{X.agents=X.agents.filter(x=>x.id!==a.id);X.shifts=X.shifts.filter(s=>s.agentId!==a.id);});};
-
-/* Étape 2 : horaires */
-let editP=null;
-$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
-  if(b.dataset.p==='+'){editP=null;$('#fP').reset();$('#pDel').classList.add('hidden');$('#dP').showModal();return;}
-  selP=b.dataset.p;render();};
-$('#presets').oncontextmenu=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p==='+')return;e.preventDefault();editP=preset(b.dataset.p);const f=$('#fP');f.site.value=editP.site;f.debut.value=editP.debut;f.fin.value=editP.fin;$('#pDel').classList.remove('hidden');$('#dP').showModal();};
-$('#fP').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fP');const v={site:f.site.value.trim(),debut:f.debut.value,fin:f.fin.value};const ed=editP;
-  if(ed)change(X=>{const p=X.settings.horaires.find(x=>x.id===ed.id);if(p)Object.assign(p,v);});
-  else{const id=uid();change(X=>X.settings.horaires.push({id,...v}));selP=id;}toast('Horaire enregistré');});
-$('#pDel').onclick=()=>{const p=editP;$('#dP').close();change(X=>{X.settings.horaires=X.settings.horaires.filter(x=>x.id!==p.id);});};
-
-/* Étape 3 : jours */
 $('#prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);render();};
 $('#next').onclick=()=>{cur.setMonth(cur.getMonth()+1);render();};
-$('#cal').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;
-  if(all){toast('Choisis d\'abord un agent en haut');return;}
-  if(!selA){toast('Étape 1 : touche d\'abord le nom de l\'agent');return;}
-  const ds=d.dataset.d,a=selA,ex=D.shifts.filter(s=>s.date===ds&&s.agentId===a);
-  if(ex.length){const id=ex[ex.length-1].id;change(X=>{X.shifts=X.shifts.filter(s=>s.id!==id);});toast('Jour enlevé');return;}
-  if(!selP){toast('Étape 2 : touche d\'abord un horaire');return;}
-  const p=preset(selP);
+
+/* Un jour : voir, ajouter, retirer */
+let dDay=null,dA=null,dP=null;
+function openDay(ds){
+  if(!D.agents.length){toast('Ajoutez d\'abord un agent (en bas de la page)');return;}
+  if(!D.settings.horaires.length){toast('Ajoutez d\'abord un horaire (en bas de la page)');return;}
+  dDay=ds;const d=new Date(ds+'T12:00'),jn=JOURS[(d.getDay()+6)%7];
+  $('#dT').textContent=jn+' '+d.getDate()+' '+MOIS[d.getMonth()].toLowerCase();
+  $('#dRepT').textContent='Tous les '+jn.toLowerCase()+'s du mois';$('#dRep').checked=false;
+  dA=dA&&agent(dA)?dA:null;dP=dP&&preset(dP)?dP:(D.settings.horaires.length===1?D.settings.horaires[0].id:null);
+  drawDay();$('#dD').showModal();
+}
+function drawDay(){
+  const ss=D.shifts.filter(s=>s.date===dDay);
+  $('#dHave').innerHTML=ss.length?'<div class="dsub">Déjà prévu ce jour :</div><div class="list">'+ss.map(s=>{const a=agent(s.agentId);return `<div class="item"><span class="c" style="background:${a?agentColor(a):'#888'}"></span><span>${esc(name(a))}<br><small style="color:var(--mut)">${esc(site(s.siteId)?.nom||'')} · ${hh(s.debut)}-${hh(s.fin)}</small></span><button type="button" data-rm="${s.id}">Retirer</button></div>`}).join('')+'</div>':'';
+  $('#dAg').innerHTML=D.agents.map(a=>`<button type="button" class="big ${dA===a.id?'on':''}" data-da="${a.id}">${esc(a.prenom||name(a))}</button>`).join('');
+  $('#dPr').innerHTML=D.settings.horaires.map(p=>`<button type="button" class="big ${dP===p.id?'on':''}" data-dp="${p.id}">${esc(p.site)}<small>${hh(p.debut)} → ${hh(p.fin)}</small></button>`).join('');
+}
+$('#cal').onclick=e=>{const d=e.target.closest('[data-d]');if(d)openDay(d.dataset.d);};
+$('#dD').onclick=e=>{
+  const a=e.target.closest('[data-da]');if(a){dA=a.dataset.da;drawDay();return;}
+  const p=e.target.closest('[data-dp]');if(p){dP=p.dataset.dp;drawDay();return;}
+  const r=e.target.closest('[data-rm]');if(r){const id=r.dataset.rm;change(X=>{X.shifts=X.shifts.filter(s=>s.id!==id);});setTimeout(drawDay,30);toast('Retiré');}
+};
+$('#fD').addEventListener('submit',e=>{
+  if(e.submitter?.value!=='ok')return;
+  if(!dA||!dP){e.preventDefault();toast(!dA?'Choisis l\'agent':'Choisis l\'horaire');return;}
+  const p=preset(dP),a=dA,base=new Date(dDay+'T12:00');let dates=[dDay];
+  if($('#dRep').checked){dates=[];const d=new Date(base.getFullYear(),base.getMonth(),1,12);while(d.getMonth()===base.getMonth()){if(d.getDay()===base.getDay())dates.push(iso(d));d.setDate(d.getDate()+1);}}
   change(X=>{let st=X.sites.find(s=>s.nom.trim().toLowerCase()===p.site.toLowerCase());
     if(!st){st={id:uid(),nom:p.site,couleur:PALETTE[X.sites.length%PALETTE.length]};X.sites.push(st);}
-    X.shifts.push({id:uid(),date:ds,debut:p.debut,fin:p.fin,agentId:a,siteId:st.id,poste:'Agent de sécurité',note:''});});
-};
-$('#seeAll').onclick=()=>{all=!all;render();};
+    dates.forEach(ds=>{if(!X.shifts.some(x=>x.date===ds&&x.agentId===a&&x.debut===p.debut))X.shifts.push({id:uid(),date:ds,debut:p.debut,fin:p.fin,agentId:a,siteId:st.id,poste:'Agent de sécurité',note:''});});});
+  toast(dates.length>1?dates.length+' jours ajoutés pour '+(agent(a).prenom||name(agent(a))):'Ajouté');
+});
 
-/* Étape 4 : PDF + WhatsApp */
+/* Agents et horaires */
+let editAg=null,editP=null;
+$('#settings').onclick=e=>{
+  const a=e.target.closest('[data-ea]');
+  if(a){const f=$('#fA');f.reset();editAg=a.dataset.ea==='+'?null:agent(a.dataset.ea);if(editAg){f.p.value=editAg.prenom||'';f.n.value=editAg.nom||'';f.t.value=editAg.tel||'';}$('#aDel').classList.toggle('hidden',!editAg);$('#dA').showModal();return;}
+  const p=e.target.closest('[data-ep]');
+  if(p){const f=$('#fP');f.reset();editP=p.dataset.ep==='+'?null:preset(p.dataset.ep);if(editP){f.site.value=editP.site;f.debut.value=editP.debut;f.fin.value=editP.fin;}$('#pDel').classList.toggle('hidden',!editP);$('#dP').showModal();}
+};
+$('#fA').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fA');const v={prenom:f.p.value.trim(),nom:f.n.value.trim(),tel:f.t.value.trim()};const ed=editAg;
+  change(X=>{if(ed){const a=X.agents.find(x=>x.id===ed.id);if(a)Object.assign(a,v);}else X.agents.push({id:uid(),...v,qualifs:''});});toast('Agent enregistré');});
+$('#aDel').onclick=()=>{const a=editAg;if(!confirm('Retirer '+name(a)+' et tous ses jours ?'))return;$('#dA').close();change(X=>{X.agents=X.agents.filter(x=>x.id!==a.id);X.shifts=X.shifts.filter(s=>s.agentId!==a.id);});};
+$('#fP').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fP');const v={site:f.site.value.trim(),debut:f.debut.value,fin:f.fin.value};const ed=editP;
+  change(X=>{if(ed){const p=X.settings.horaires.find(x=>x.id===ed.id);if(p)Object.assign(p,v);}else X.settings.horaires.push({id:uid(),...v});});toast('Horaire enregistré');});
+$('#pDel').onclick=()=>{const p=editP;$('#dP').close();change(X=>{X.settings.horaires=X.settings.horaires.filter(x=>x.id!==p.id);});};
+
+/* Envoi : un PDF par agent, sur WhatsApp */
 let logoData=null;fetch('logo.jpg').then(r=>r.blob()).then(b=>{const fr=new FileReader();fr.onload=()=>logoData=fr.result;fr.readAsDataURL(b);}).catch(()=>{});
 function makePDF(a){
   const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -243,9 +274,8 @@ function makePDF(a){
   return doc;
 }
 function phoneIntl(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='33'+d.slice(1);return d;}
-$('#send').onclick=async()=>{
-  if(all||!selA){toast('Étape 1 : touche d\'abord le nom de l\'agent');return;}
-  const a=agent(selA),label=MOIS[cur.getMonth()]+' '+cur.getFullYear();
+async function sendTo(a){
+  const label=MOIS[cur.getMonth()]+' '+cur.getFullYear();
   if(!monthShifts(a.id).length&&!confirm(name(a)+' n\'a aucun jour en '+label.toLowerCase()+'. Envoyer quand même ?'))return;
   const fname='Planning '+label+' - '+name(a)+'.pdf';
   const blob=makePDF(a).output('blob');const file=new File([blob],fname,{type:'application/pdf'});
@@ -255,11 +285,13 @@ $('#send').onclick=async()=>{
   }
   const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=fname;document.body.appendChild(l);l.click();l.remove();
   setTimeout(()=>window.open('https://wa.me/'+phoneIntl(a.tel)+'?text='+encodeURIComponent(txt),'_blank'),700);
-  toast('Le PDF est téléchargé : glisse-le dans WhatsApp');
-};
+  toast('PDF téléchargé : glisse-le dans la conversation WhatsApp');
+}
+$('#sendList').onclick=e=>{const b=e.target.closest('[data-send]');if(b)sendTo(agent(b.dataset.send));};
 
 render();load();
-setInterval(load,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+setInterval(()=>{if(!document.querySelector('dialog[open]'))load();},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))load();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
