@@ -813,9 +813,9 @@ $('#logout').onclick=async()=>{if(!confirm('Se déconnecter ?'))return;await DB.
 $('#toLogin').onclick=e=>{e.preventDefault();showLogin();};
 
 async function startManager(){
-  if(!(await DB.member())){showLogin('notmember');return;}
+  DB.client();
   document.body.classList.remove('locked','agentmode');$('#hdrK').textContent='Planning des agents';
-  $('#acctMail').textContent=DB.user.email;renderAll();show('planning');
+  $('#acctMail').textContent=DB.user?.email||'Accès libre';renderAll();show('planning');
   try{const row=await DB.load();
     if(row&&row.data){S=normalize(row.data);DB.base=clone(S);store.set(CACHE_KEY,S);setSync('on','À jour');}
     else{S=EMPTY();DB.base=clone(S);save();}
@@ -833,7 +833,7 @@ async function boot(){
     catch(e){alert('Lien de planning illisible. Demandez au responsable de le renvoyer.');}
   }
   const user=DB.ok?await DB.session().catch(()=>null):null;
-  if(user)return startManager();
+  if(DB.ok)return startManager(); // accès libre, sans connexion
   const ag=store.get(AKEY);
   if(ag&&Object.keys(ag.weeks).length){
     const l=Object.values(ag.weeks).sort((a,b)=>a.w.localeCompare(b.w));const cur=iso(monday(new Date()));
