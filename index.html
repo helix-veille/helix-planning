@@ -11,112 +11,99 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <style>
-:root{--bg:#0a0a08;--card:#16130f;--line:#2c261e;--gold:#d8ac6c;--gold2:#f3d49c;--txt:#f1ece3;--mut:#9a907f}
+:root{--bg:#0a0a08;--card:#17140f;--line:#3a3127;--gold:#e0b574;--txt:#fff;--mut:#b9ad98}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px Montserrat,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-button,input,select{font:inherit}
+body{margin:0;background:var(--bg);color:var(--txt);font:18px Montserrat,system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
+button,input{font:inherit}
 .hidden{display:none!important}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(#0a0a08,#0a0a08ee);border-bottom:1px solid var(--line);padding:10px 14px calc(10px) ;padding-top:calc(10px + env(safe-area-inset-top))}
-.top{display:flex;align-items:center;gap:10px}
-.top img{width:34px;height:34px;object-fit:contain}
-.brand{font-family:Cinzel,serif;font-weight:700;letter-spacing:.08em;color:var(--gold);font-size:17px;flex:1}
-.sync{font-size:11px;color:var(--mut)}
-.month{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
-.month h2{margin:0;font-family:Cinzel,serif;font-size:19px;min-width:190px;text-align:center;color:var(--gold2)}
-.nav{background:var(--card);border:1px solid var(--line);color:var(--gold);width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px}
-.chip.on{border-color:var(--gold);background:#2a2015;color:var(--gold2)}
-.dot{width:9px;height:9px;border-radius:50%}
-main{padding:10px 8px 120px;max-width:1200px;margin:auto}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.dh{text-align:center;font-size:11px;color:var(--gold);letter-spacing:.12em;padding:4px 0;font-weight:600}
-.day{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:92px;padding:4px;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px}
-.day:hover{border-color:#5a4a33}
-.day.out{opacity:.25;pointer-events:none}
-.day.today{border-color:var(--gold)}
-.dn{font-size:12px;font-weight:700;color:var(--mut)}
-.day .plus{position:absolute;top:2px;right:6px;color:var(--gold);font-size:16px;opacity:.5}
-.sh{border-radius:5px;padding:3px 4px;font-size:11px;line-height:1.25;color:#120f0b;cursor:pointer;overflow:hidden}
-.sh b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#0f0d0aee;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:6;backdrop-filter:blur(6px)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:11px 14px;cursor:pointer;font-weight:600}
-.btn.gold{background:linear-gradient(135deg,#a26d36,#f3d49c,#a26d36);color:#140f09;border:0}
-.btn.wa{background:#1fa855;border:0;color:#fff}
-.btn.red{color:#f08a7a}
-.sum{text-align:center;color:var(--mut);font-size:13px;margin:10px 0 0}
-dialog{border:1px solid var(--line);background:#14110d;color:var(--txt);border-radius:16px;padding:0;width:min(440px,94vw)}
-dialog::backdrop{background:#000a}
-.dh2{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center}
-.dh2 h3{margin:0;flex:1;font-family:Cinzel,serif;color:var(--gold)}
-.db{padding:14px 16px;display:grid;gap:10px}
-label{font-size:12px;color:var(--mut);display:grid;gap:4px}
-input,select{background:#0c0a08;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}
-.check input{width:20px;height:20px}
-.df{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
-.quick{display:flex;flex-wrap:wrap;gap:6px}
-.quick button{font-size:12px;padding:6px 10px;border-radius:16px}
-.ag{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.ag .n{flex:1}.ag .n small{display:block;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a2015;color:var(--gold2);padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.wrap{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 60px}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;object-fit:contain}
+.top h1{margin:0;font-size:24px;color:var(--gold);flex:1;letter-spacing:.04em}
+.sync{font-size:13px;color:var(--mut)}
+.help{background:#1f1a12;border:2px solid #5a4728;border-radius:16px;padding:14px 16px;margin:14px 0;font-size:18px;line-height:1.5}
+.help b{color:var(--gold)}
+.step{margin:22px 0 10px;font-size:22px;font-weight:800}
+.step span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#140f09;margin-right:10px;font-size:20px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.big{border:3px solid var(--line);background:var(--card);color:var(--txt);border-radius:16px;padding:16px 20px;font-size:20px;font-weight:700;cursor:pointer;min-height:64px}
+.big.on{border-color:var(--gold);background:#3a2b16;color:#fff;box-shadow:0 0 0 2px var(--gold) inset}
+.big.add{border-style:dashed;color:var(--gold)}
+.big small{display:block;font-size:15px;font-weight:600;color:var(--mut)}
+.month{display:flex;align-items:center;justify-content:space-between;margin:8px 0 10px}
+.month h2{margin:0;font-size:26px;text-align:center;flex:1}
+.nav{width:60px;height:60px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:var(--gold);font-size:30px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dh{text-align:center;font-size:15px;font-weight:800;color:var(--gold);padding:4px 0}
+.day{background:var(--card);border:3px solid var(--line);border-radius:12px;min-height:86px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.day.out{visibility:hidden}
+.day.mine{border-color:var(--gold);background:#3a2b16}
+.dn{font-size:22px;font-weight:800}
+.sh{font-size:14px;font-weight:700;border-radius:6px;padding:3px 5px;color:#120f0b;line-height:1.2}
+.send{width:100%;background:#1fa855;border:0;color:#fff;font-size:22px;padding:20px;border-radius:18px;font-weight:800;cursor:pointer}
+.total{text-align:center;font-size:20px;margin:12px 0 0;font-weight:700}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:16px;cursor:pointer;padding:10px}
+dialog{border:3px solid var(--line);background:#14110d;color:var(--txt);border-radius:20px;padding:20px;width:min(480px,94vw)}
+dialog::backdrop{background:#000c}
+dialog h3{margin:0 0 14px;font-size:24px;color:var(--gold)}
+label{display:block;font-size:18px;font-weight:700;margin:12px 0 6px}
+input{width:100%;background:#0c0a08;border:3px solid var(--line);color:#fff;border-radius:12px;padding:14px;font-size:20px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.act{display:flex;gap:10px;margin-top:20px}.act .big{flex:1}
+.gold{background:var(--gold)!important;color:#140f09!important;border-color:var(--gold)!important}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--gold);color:#140f09;padding:16px 22px;border-radius:14px;font-size:19px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;z-index:9;text-align:center;max-width:92vw}
 .toast.on{opacity:1}
-.help{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
-@media(max-width:640px){.day{min-height:74px}.sh{font-size:10px;padding:2px 3px}.sh span{display:none}.month h2{font-size:16px;min-width:150px}.btn{padding:10px 11px;font-size:14px}}
+@media(max-width:600px){body{font-size:17px}.day{min-height:62px;padding:4px}.dn{font-size:18px}.sh{font-size:11px;padding:2px 3px}.big{font-size:18px;padding:14px 16px}.month h2{font-size:22px}.nav{width:52px;height:52px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><img src="logo.jpg" alt=""><div class="brand">HELIX PLANNING</div><div class="sync" id="sync">…</div></div>
+<div class="wrap">
+  <div class="top"><img src="logo.jpg" alt=""><h1>HELIX PLANNING</h1><div class="sync" id="sync">…</div></div>
+
+  <div class="help" id="help">
+    <b>Mode d'emploi, en 3 étapes :</b><br>
+    <b>1.</b> Touche le nom de l'agent.<br>
+    <b>2.</b> Touche l'horaire (le site et les heures).<br>
+    <b>3.</b> Touche les jours où il travaille dans le calendrier. Ils deviennent dorés.<br>
+    Pour enlever un jour, retouche-le.<br>
+    À la fin, appuie sur le bouton vert : le planning part en PDF sur WhatsApp.<br>Pour modifier ou retirer un agent ou un horaire : <b>appui long</b> dessus (clic droit sur PC).
+  </div>
+
+  <div class="step"><span>1</span>Choisis l'agent</div>
+  <div class="btns" id="agents"></div>
+
+  <div class="step"><span>2</span>Choisis l'horaire</div>
+  <div class="btns" id="presets"></div>
+
+  <div class="step"><span>3</span>Touche les jours travaillés</div>
   <div class="month"><button class="nav" id="prev" aria-label="Mois précédent">‹</button><h2 id="mLabel"></h2><button class="nav" id="next" aria-label="Mois suivant">›</button></div>
-  <div class="chips" id="chips"></div>
-</header>
-<main>
   <div class="cal" id="cal"></div>
-  <p class="sum" id="sum"></p>
-  <p class="help">Touchez un jour pour ajouter une vacation · touchez une vacation pour la modifier.</p>
-</main>
-<div class="bar">
-  <button class="btn" id="bAgents">👥 Agents</button>
-  <button class="btn wa" id="bSend">📄 Envoyer le PDF</button>
+  <p class="total" id="total"></p>
+
+  <div class="step"><span>4</span>Envoie le planning</div>
+  <button class="send" id="send">📄 Envoyer sur WhatsApp</button>
+  <p style="text-align:center"><button class="link" id="seeAll">Voir le planning de tout le monde</button></p>
 </div>
 
-<!-- Vacation -->
-<dialog id="dV"><form method="dialog" id="fV">
-  <div class="dh2"><h3 id="vT">Vacation</h3><button class="btn" value="x" formnovalidate>✕</button></div>
-  <div class="db">
-    <div id="vDate" style="color:var(--gold2);font-weight:600"></div>
-    <label>Agent<select name="agent" id="vAgent" required></select></label>
-    <label>Site<input name="site" list="siteList" placeholder="Ex. Brignoles" required></label>
-    <datalist id="siteList"></datalist>
-    <div class="row"><label>Début<input type="time" name="debut" required></label><label>Fin<input type="time" name="fin" required></label></div>
-    <div class="quick" id="quick"></div>
-    <label class="check" id="repBox"><input type="checkbox" name="rep"> <span id="repTxt">Répéter tous les … du mois</span></label>
-  </div>
-  <div class="df"><button type="button" class="btn red hidden" id="vDel">Supprimer</button><div style="flex:1"></div><button class="btn gold" value="ok">Enregistrer</button></div>
+<dialog id="dA"><form method="dialog" id="fA">
+  <h3>Nouvel agent</h3>
+  <label>Prénom</label><input name="p" required>
+  <label>Nom</label><input name="n">
+  <label>Numéro WhatsApp</label><input name="t" inputmode="tel" placeholder="06 12 34 56 78">
+  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Ajouter</button></div>
+  <p style="text-align:center"><button type="button" class="link hidden" id="aDel">Retirer cet agent</button></p>
 </form></dialog>
 
-<!-- Agents -->
-<dialog id="dA"><form method="dialog">
-  <div class="dh2"><h3>Agents</h3><button class="btn" value="x" formnovalidate>✕</button></div>
-  <div class="db" id="aList"></div>
-  <div class="db" style="border-top:1px solid var(--line)">
-    <div class="row"><label>Prénom<input id="aP"></label><label>Nom<input id="aN"></label></div>
-    <label>WhatsApp<input id="aT" inputmode="tel" placeholder="06 12 34 56 78"></label>
-    <button type="button" class="btn gold" id="aAdd">+ Ajouter l'agent</button>
-  </div>
-</form></dialog>
-
-<!-- Envoi -->
-<dialog id="dS"><form method="dialog">
-  <div class="dh2"><h3>Envoyer le planning</h3><button class="btn" value="x" formnovalidate>✕</button></div>
-  <div class="db" id="sList"></div>
-  <p class="help" style="padding:0 16px 14px">Le PDF du mois est créé, puis WhatsApp s'ouvre : choisissez la personne et envoyez.</p>
+<dialog id="dP"><form method="dialog" id="fP">
+  <h3>Nouvel horaire</h3>
+  <label>Site</label><input name="site" required placeholder="Ex. AVAF">
+  <div class="row"><div><label>Début</label><input type="time" name="debut" required value="18:00"></div><div><label>Fin</label><input type="time" name="fin" required value="03:00"></div></div>
+  <div class="act"><button class="big" value="x" formnovalidate>Annuler</button><button class="big gold" value="ok">Ajouter</button></div>
+  <p style="text-align:center"><button type="button" class="link hidden" id="pDel">Retirer cet horaire</button></p>
 </form></dialog>
 
 <div class="toast" id="toast"></div>
@@ -126,7 +113,7 @@ const CFG={url:"https://ekekuwbbndgctawbgwau.supabase.co",key:"sb_publishable_bO
 const $=s=>document.querySelector(s);
 const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
-const PALETTE=['#d8ac6c','#e07b4f','#5bb3a6','#7f9de0','#b48ad0','#b9c264','#e0a0b4','#8fc2e8'];
+const PALETTE=['#e0b574','#e07b4f','#5bb3a6','#7f9de0','#b48ad0','#b9c264','#e0a0b4','#8fc2e8'];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -135,104 +122,100 @@ const name=a=>a?[a.prenom,a.nom].filter(Boolean).join(' '):'?';
 const hh=t=>(t||'').replace(':','h');
 const hours=s=>{const[a,b]=[s.debut,s.fin].map(t=>{const[h,m]=t.split(':').map(Number);return h*60+m});let d=b-a;if(d<=0)d+=1440;return d/60;};
 const fmtH=h=>(Math.round(h*10)/10).toString().replace('.',',')+' h';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200);}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600);}
 
 let D={agents:[],sites:[],shifts:[],settings:{},sent:{}};
 let cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
-let filt='all';
+let selA=null,selP=null,all=false;
 const sb=window.supabase.createClient(CFG.url,CFG.key);
-const norm=d=>Object.assign({agents:[],sites:[],shifts:[],settings:{},sent:{}},d||{});
-const agentColor=a=>a.couleur||PALETTE[D.agents.indexOf(a)%PALETTE.length];
+const norm=d=>{d=Object.assign({agents:[],sites:[],shifts:[],settings:{},sent:{}},d||{});d.settings=d.settings||{};if(!Array.isArray(d.settings.horaires))d.settings.horaires=[];return d;};
 const agent=id=>D.agents.find(a=>a.id===id);
 const site=id=>D.sites.find(s=>s.id===id);
+const preset=id=>D.settings.horaires.find(p=>p.id===id);
+const agentColor=a=>PALETTE[Math.max(0,D.agents.indexOf(a))%PALETTE.length];
 try{const c=JSON.parse(localStorage.getItem('hp-simple'));if(c)D=norm(c);}catch(e){}
 
+// Horaires de départ : ceux déjà utilisés dans le planning
+function seedPresets(X){
+  if(X.settings.horaires.length)return;
+  const seen=new Set();X.shifts.forEach(s=>{const n=(X.sites.find(x=>x.id===s.siteId)||{}).nom||'';const k=n+'|'+s.debut+'|'+s.fin;if(n&&!seen.has(k)){seen.add(k);X.settings.horaires.push({id:uid(),site:n,debut:s.debut,fin:s.fin});}});
+}
 async function load(){
   try{const{data,error}=await sb.from('planning').select('data').eq('id',1).maybeSingle();if(error)throw error;
-    if(data&&data.data)D=norm(data.data);localStorage.setItem('hp-simple',JSON.stringify(D));$('#sync').textContent='À jour';}
+    if(data&&data.data)D=norm(data.data);localStorage.setItem('hp-simple',JSON.stringify(D));$('#sync').textContent='✓ À jour';}
   catch(e){$('#sync').textContent='Hors ligne';}
+  if(!D.settings.horaires.length&&D.shifts.length){change(seedPresets);return;}
   render();
 }
-// Chaque modification part de la dernière version en ligne : rien n'est écrasé si deux personnes travaillent en même temps.
 async function change(fn){
   fn(D);render();$('#sync').textContent='Enregistrement…';
   try{const{data}=await sb.from('planning').select('data').eq('id',1).maybeSingle();
     const fresh=norm(data&&data.data);fn(fresh);fresh._rev=uid();
     const{error}=await sb.from('planning').upsert({id:1,data:fresh,updated_at:new Date().toISOString(),updated_by:'helix-planning'});if(error)throw error;
-    D=fresh;localStorage.setItem('hp-simple',JSON.stringify(D));$('#sync').textContent='À jour';render();}
-  catch(e){$('#sync').textContent='Non enregistré';toast('Enregistrement impossible, vérifiez la connexion');}
+    D=fresh;localStorage.setItem('hp-simple',JSON.stringify(D));$('#sync').textContent='✓ À jour';render();}
+  catch(e){$('#sync').textContent='Non enregistré';toast('Pas enregistré : vérifie internet');}
 }
-
-function monthShifts(aid){const p=iso(cur).slice(0,7);return D.shifts.filter(s=>s.date.startsWith(p)&&(!aid||aid==='all'||s.agentId===aid)).sort((a,b)=>(a.date+a.debut).localeCompare(b.date+b.debut));}
+const monthShifts=aid=>{const p=iso(cur).slice(0,7);return D.shifts.filter(s=>s.date.startsWith(p)&&(!aid||s.agentId===aid));};
 
 function render(){
+  if(selA&&!agent(selA))selA=null;if(selP&&!preset(selP))selP=null;
+  $('#agents').innerHTML=D.agents.map(a=>`<button class="big ${selA===a.id&&!all?'on':''}" data-a="${a.id}">${esc(name(a))}</button>`).join('')+`<button class="big add" data-a="+">+ Agent</button>`;
+  $('#presets').innerHTML=D.settings.horaires.map(p=>`<button class="big ${selP===p.id?'on':''}" data-p="${p.id}">${esc(p.site)}<small>${hh(p.debut)} → ${hh(p.fin)}</small></button>`).join('')+`<button class="big add" data-p="+">+ Horaire</button>`;
   $('#mLabel').textContent=MOIS[cur.getMonth()]+' '+cur.getFullYear();
-  $('#chips').innerHTML=`<button class="chip ${filt==='all'?'on':''}" data-a="all">Tous</button>`+D.agents.map(a=>`<button class="chip ${filt===a.id?'on':''}" data-a="${a.id}"><span class="dot" style="background:${agentColor(a)}"></span>${esc(name(a))}</button>`).join('');
-  const first=new Date(cur),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
-  const today=iso(new Date());let h=JOURS.map(j=>`<div class="dh">${j.slice(0,3).toUpperCase()}</div>`).join('');
+  const start=new Date(cur);start.setDate(1-((cur.getDay()+6)%7));
+  let h=JOURS.map(j=>`<div class="dh">${j.slice(0,3)}</div>`).join('');
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==cur.getMonth())break;
     const ds=iso(d),out=d.getMonth()!==cur.getMonth();
-    const ss=D.shifts.filter(s=>s.date===ds&&(filt==='all'||s.agentId===filt)).sort((a,b)=>a.debut.localeCompare(b.debut));
-    h+=`<div class="day ${out?'out':''} ${ds===today?'today':''}" data-d="${ds}"><div class="dn">${d.getDate()}</div><div class="plus">+</div>`+
-      ss.map(s=>{const a=agent(s.agentId);return `<div class="sh" data-s="${s.id}" style="background:${a?agentColor(a):'#888'}"><b>${esc(a?a.prenom||a.nom:'?')}</b><span>${esc(site(s.siteId)?.nom||'')}<br></span>${hh(s.debut)}–${hh(s.fin)}</div>`}).join('')+`</div>`;}
+    const ss=D.shifts.filter(s=>s.date===ds&&(all||s.agentId===selA)).sort((a,b)=>a.debut.localeCompare(b.debut));
+    h+=`<div class="day ${out?'out':''} ${!all&&ss.length?'mine':''}" data-d="${ds}"><div class="dn">${d.getDate()}</div>`+
+      ss.map(s=>{const a=agent(s.agentId);return `<div class="sh" style="background:${a?agentColor(a):'#888'}">${all?esc(a?.prenom||'')+'<br>':''}${esc(site(s.siteId)?.nom||'')}<br>${hh(s.debut)}-${hh(s.fin)}</div>`}).join('')+`</div>`;}
   $('#cal').innerHTML=h;
-  const ms=monthShifts(filt);const tot=ms.reduce((t,s)=>t+hours(s),0);
-  $('#sum').textContent=(filt==='all'?'Tous les agents':name(agent(filt)))+' : '+ms.length+' vacation'+(ms.length>1?'s':'')+' · '+fmtH(tot)+' en '+MOIS[cur.getMonth()].toLowerCase();
+  if(all){const ms=monthShifts();$('#total').textContent='Tout le monde : '+ms.length+' vacations · '+fmtH(ms.reduce((t,s)=>t+hours(s),0));}
+  else if(selA){const ms=monthShifts(selA);$('#total').textContent=name(agent(selA))+' : '+ms.length+' jour'+(ms.length>1?'s':'')+' · '+fmtH(ms.reduce((t,s)=>t+hours(s),0))+' en '+MOIS[cur.getMonth()].toLowerCase();}
+  else $('#total').textContent='Choisis d\'abord un agent (étape 1)';
+  $('#send').textContent=selA&&!all?'📄 Envoyer le planning de '+(agent(selA).prenom||name(agent(selA)))+' sur WhatsApp':'📄 Envoyer sur WhatsApp';
+  $('#seeAll').textContent=all?'Revenir à un seul agent':'Voir le planning de tout le monde';
 }
 
+/* Étape 1 : agents */
+let editAg=null;
+$('#agents').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='+'){editAg=null;$('#fA').reset();$('#dA h3').textContent='Nouvel agent';$('#aDel').classList.add('hidden');$('#dA').showModal();return;}
+  all=false;selA=b.dataset.a;render();};
+$('#agents').oncontextmenu=e=>{const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='+')return;e.preventDefault();const a=agent(b.dataset.a);editAg=a;const f=$('#fA');f.p.value=a.prenom||'';f.n.value=a.nom||'';f.t.value=a.tel||'';$('#dA h3').textContent='Modifier l\'agent';$('#aDel').classList.remove('hidden');$('#dA').showModal();};
+$('#fA').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fA');const v={prenom:f.p.value.trim(),nom:f.n.value.trim(),tel:f.t.value.trim()};const ed=editAg;
+  if(ed)change(X=>{const a=X.agents.find(x=>x.id===ed.id);if(a)Object.assign(a,v);});
+  else{const id=uid();change(X=>X.agents.push({id,...v,qualifs:''}));selA=id;all=false;}toast('Agent enregistré');});
+$('#aDel').onclick=()=>{const a=editAg;if(!confirm('Retirer '+name(a)+' et tous ses jours ?'))return;$('#dA').close();change(X=>{X.agents=X.agents.filter(x=>x.id!==a.id);X.shifts=X.shifts.filter(s=>s.agentId!==a.id);});};
+
+/* Étape 2 : horaires */
+let editP=null;
+$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
+  if(b.dataset.p==='+'){editP=null;$('#fP').reset();$('#pDel').classList.add('hidden');$('#dP').showModal();return;}
+  selP=b.dataset.p;render();};
+$('#presets').oncontextmenu=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p==='+')return;e.preventDefault();editP=preset(b.dataset.p);const f=$('#fP');f.site.value=editP.site;f.debut.value=editP.debut;f.fin.value=editP.fin;$('#pDel').classList.remove('hidden');$('#dP').showModal();};
+$('#fP').addEventListener('submit',e=>{if(e.submitter?.value!=='ok')return;const f=$('#fP');const v={site:f.site.value.trim(),debut:f.debut.value,fin:f.fin.value};const ed=editP;
+  if(ed)change(X=>{const p=X.settings.horaires.find(x=>x.id===ed.id);if(p)Object.assign(p,v);});
+  else{const id=uid();change(X=>X.settings.horaires.push({id,...v}));selP=id;}toast('Horaire enregistré');});
+$('#pDel').onclick=()=>{const p=editP;$('#dP').close();change(X=>{X.settings.horaires=X.settings.horaires.filter(x=>x.id!==p.id);});};
+
+/* Étape 3 : jours */
 $('#prev').onclick=()=>{cur.setMonth(cur.getMonth()-1);render();};
 $('#next').onclick=()=>{cur.setMonth(cur.getMonth()+1);render();};
-$('#chips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;filt=b.dataset.a;render();};
-$('#cal').onclick=e=>{const s=e.target.closest('[data-s]');if(s){openV(D.shifts.find(x=>x.id===s.dataset.s));return;}const d=e.target.closest('[data-d]');if(d)openV(null,d.dataset.d);};
+$('#cal').onclick=e=>{const d=e.target.closest('[data-d]');if(!d)return;
+  if(all){toast('Choisis d\'abord un agent en haut');return;}
+  if(!selA){toast('Étape 1 : touche d\'abord le nom de l\'agent');return;}
+  const ds=d.dataset.d,a=selA,ex=D.shifts.filter(s=>s.date===ds&&s.agentId===a);
+  if(ex.length){const id=ex[ex.length-1].id;change(X=>{X.shifts=X.shifts.filter(s=>s.id!==id);});toast('Jour enlevé');return;}
+  if(!selP){toast('Étape 2 : touche d\'abord un horaire');return;}
+  const p=preset(selP);
+  change(X=>{let st=X.sites.find(s=>s.nom.trim().toLowerCase()===p.site.toLowerCase());
+    if(!st){st={id:uid(),nom:p.site,couleur:PALETTE[X.sites.length%PALETTE.length]};X.sites.push(st);}
+    X.shifts.push({id:uid(),date:ds,debut:p.debut,fin:p.fin,agentId:a,siteId:st.id,poste:'Agent de sécurité',note:''});});
+};
+$('#seeAll').onclick=()=>{all=!all;render();};
 
-/* ----- Vacation ----- */
-let editV=null,vDate=null;
-function openV(s,date){
-  if(!D.agents.length){toast('Ajoutez d\'abord un agent');openA();return;}
-  editV=s;vDate=s?s.date:date;const f=$('#fV'),d=new Date(vDate+'T12:00');
-  $('#vT').textContent=s?'Modifier la vacation':'Nouvelle vacation';
-  $('#vDate').textContent=JOURS[(d.getDay()+6)%7]+' '+d.getDate()+' '+MOIS[d.getMonth()].toLowerCase()+' '+d.getFullYear();
-  $('#vAgent').innerHTML=D.agents.map(a=>`<option value="${a.id}">${esc(name(a))}</option>`).join('');
-  $('#siteList').innerHTML=[...new Set(D.sites.map(x=>x.nom))].map(n=>`<option value="${esc(n)}">`).join('');
-  const last=JSON.parse(localStorage.getItem('hp-last')||'{}');
-  f.agent.value=s?s.agentId:(filt!=='all'?filt:(last.agent||D.agents[0].id));
-  f.site.value=s?(site(s.siteId)?.nom||''):(last.site||'');
-  f.debut.value=s?s.debut:(last.debut||'18:00');f.fin.value=s?s.fin:(last.fin||'03:00');
-  f.rep.checked=false;$('#repBox').classList.toggle('hidden',!!s);$('#repTxt').textContent='Répéter tous les '+JOURS[(d.getDay()+6)%7].toLowerCase()+'s du mois';
-  const combos=[];D.shifts.forEach(x=>{const k=(site(x.siteId)?.nom||'')+'|'+x.debut+'|'+x.fin;if(!combos.includes(k))combos.push(k);});
-  $('#quick').innerHTML=combos.slice(-6).map(k=>{const[n,a,b]=k.split('|');return `<button type="button" class="btn" data-q="${esc(k)}">${esc(n)} ${hh(a)}–${hh(b)}</button>`}).join('');
-  $('#vDel').classList.toggle('hidden',!s);$('#dV').showModal();
-}
-$('#quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const[n,a,c]=b.dataset.q.split('|');const f=$('#fV');f.site.value=n;f.debut.value=a;f.fin.value=c;};
-$('#fV').addEventListener('submit',e=>{
-  if(e.submitter&&e.submitter.value!=='ok')return;
-  const f=$('#fV');const v={agent:f.agent.value,site:f.site.value.trim(),debut:f.debut.value,fin:f.fin.value};
-  if(!v.site||!v.debut||!v.fin){e.preventDefault();toast('Remplissez le site et les horaires');return;}
-  localStorage.setItem('hp-last',JSON.stringify(v));
-  const rep=f.rep.checked,base=new Date(vDate+'T12:00'),ev=editV;
-  let dates=[vDate];if(rep&&!ev){dates=[];const d=new Date(base.getFullYear(),base.getMonth(),1,12);while(d.getMonth()===base.getMonth()){if(d.getDay()===base.getDay())dates.push(iso(d));d.setDate(d.getDate()+1);}}
-  change(X=>{
-    let st=X.sites.find(s=>s.nom.trim().toLowerCase()===v.site.toLowerCase());
-    if(!st){st={id:uid(),nom:v.site,couleur:PALETTE[X.sites.length%PALETTE.length]};X.sites.push(st);}
-    if(ev){const s=X.shifts.find(x=>x.id===ev.id);if(s)Object.assign(s,{agentId:v.agent,siteId:st.id,debut:v.debut,fin:v.fin});}
-    else dates.forEach(ds=>{if(!X.shifts.some(x=>x.date===ds&&x.agentId===v.agent&&x.debut===v.debut))X.shifts.push({id:uid(),date:ds,debut:v.debut,fin:v.fin,agentId:v.agent,siteId:st.id,poste:'Agent de sécurité',note:''});});
-  });
-  toast(dates.length>1?dates.length+' vacations ajoutées':'Vacation enregistrée');
-});
-$('#vDel').onclick=()=>{const id=editV.id;$('#dV').close();change(X=>{X.shifts=X.shifts.filter(s=>s.id!==id);});toast('Vacation supprimée');};
-
-/* ----- Agents ----- */
-function openA(){
-  $('#aList').innerHTML=D.agents.map(a=>`<div class="ag"><span class="dot" style="background:${agentColor(a)}"></span><div class="n"><b>${esc(name(a))}</b><small>${esc(a.tel||'pas de numéro')}</small></div><button type="button" class="btn red" data-del="${a.id}">Retirer</button></div>`).join('')||'<p class="help">Aucun agent pour l\'instant.</p>';
-  $('#dA').open||$('#dA').showModal();
-}
-$('#bAgents').onclick=openA;
-$('#aAdd').onclick=()=>{const p=$('#aP').value.trim(),n=$('#aN').value.trim(),t=$('#aT').value.trim();if(!p&&!n){toast('Indiquez au moins un prénom');return;}
-  change(X=>X.agents.push({id:uid(),prenom:p,nom:n,tel:t,qualifs:''}));$('#aP').value=$('#aN').value=$('#aT').value='';setTimeout(openA,50);};
-$('#aList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const a=agent(b.dataset.del);
-  if(!confirm('Retirer '+name(a)+' et toutes ses vacations ?'))return;change(X=>{X.agents=X.agents.filter(x=>x.id!==a.id);X.shifts=X.shifts.filter(s=>s.agentId!==a.id);});setTimeout(openA,50);};
-
-/* ----- PDF + WhatsApp ----- */
+/* Étape 4 : PDF + WhatsApp */
 let logoData=null;fetch('logo.jpg').then(r=>r.blob()).then(b=>{const fr=new FileReader();fr.onload=()=>logoData=fr.result;fr.readAsDataURL(b);}).catch(()=>{});
 function makePDF(a){
   const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -260,26 +243,21 @@ function makePDF(a){
   return doc;
 }
 function phoneIntl(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===10&&d[0]==='0')d='33'+d.slice(1);return d;}
-async function sendTo(a){
-  const label=MOIS[cur.getMonth()]+' '+cur.getFullYear();
+$('#send').onclick=async()=>{
+  if(all||!selA){toast('Étape 1 : touche d\'abord le nom de l\'agent');return;}
+  const a=agent(selA),label=MOIS[cur.getMonth()]+' '+cur.getFullYear();
+  if(!monthShifts(a.id).length&&!confirm(name(a)+' n\'a aucun jour en '+label.toLowerCase()+'. Envoyer quand même ?'))return;
   const fname='Planning '+label+' - '+name(a)+'.pdf';
   const blob=makePDF(a).output('blob');const file=new File([blob],fname,{type:'application/pdf'});
   const txt='Bonjour '+(a.prenom||name(a))+', voici ton planning de '+label.toLowerCase()+'. Helix Sécurité';
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],text:txt,title:fname});toast('Choisissez WhatsApp puis '+name(a));return;}catch(e){if(e.name==='AbortError')return;}
+    try{await navigator.share({files:[file],text:txt,title:fname});return;}catch(e){if(e.name==='AbortError')return;}
   }
   const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=fname;document.body.appendChild(l);l.click();l.remove();
-  setTimeout(()=>window.open('https://wa.me/'+phoneIntl(a.tel)+'?text='+encodeURIComponent(txt+' (PDF en pièce jointe)'),'_blank'),600);
-  toast('PDF téléchargé : glissez-le dans la conversation WhatsApp');
-}
-$('#bSend').onclick=()=>{
-  if(!D.agents.length){toast('Ajoutez d\'abord un agent');return;}
-  $('#sList').innerHTML=D.agents.map(a=>{const ms=monthShifts(a.id),h=ms.reduce((t,s)=>t+hours(s),0);return `<div class="ag"><span class="dot" style="background:${agentColor(a)}"></span><div class="n"><b>${esc(name(a))}</b><small>${ms.length} vacation${ms.length>1?'s':''} · ${fmtH(h)}</small></div><button type="button" class="btn wa" data-send="${a.id}">WhatsApp</button></div>`}).join('');
-  $('#dS').showModal();
+  setTimeout(()=>window.open('https://wa.me/'+phoneIntl(a.tel)+'?text='+encodeURIComponent(txt),'_blank'),700);
+  toast('Le PDF est téléchargé : glisse-le dans WhatsApp');
 };
-$('#sList').onclick=e=>{const b=e.target.closest('[data-send]');if(b)sendTo(agent(b.dataset.send));};
 
-/* ----- Démarrage ----- */
 render();load();
 setInterval(load,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
