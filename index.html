@@ -370,7 +370,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 
 <!-- Feuille vacation -->
 <dialog id="dShift"><form method="dialog" id="fShift">
-  <div class="hd"><h3 class="goldtext" id="dShiftT">Vacation</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="hd"><h3 class="goldtext" id="dShiftT">Vacation</h3><div class="spacer"></div><button class="btn ghost sm" type="button" onclick="this.closest('dialog').close()">✕</button></div>
   <div class="bd">
     <div class="full"><label class="f">Agent</label><select name="agentId"></select></div>
     <div class="full" id="lines"></div>
@@ -382,7 +382,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 <datalist id="postes"><option>Agent de sécurité</option><option>Filtrage entrée</option><option>Rondier</option><option>SSIAP 1</option><option>Chef de poste</option><option>Agent cynophile</option><option>Palpation</option></datalist>
 
 <dialog id="dAgent"><form method="dialog" id="fAgent">
-  <div class="hd"><h3 class="goldtext">Agent</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="hd"><h3 class="goldtext">Agent</h3><div class="spacer"></div><button class="btn ghost sm" type="button" onclick="this.closest('dialog').close()">✕</button></div>
   <div class="bd">
     <div><label class="f">Prénom</label><input name="prenom" required></div>
     <div><label class="f">Nom</label><input name="nom"></div>
@@ -393,7 +393,7 @@ body.agentmode main{padding-bottom:calc(30px + var(--safe-b))}
 </form></dialog>
 
 <dialog id="dSite"><form method="dialog" id="fSite">
-  <div class="hd"><h3 class="goldtext">Site</h3><div class="spacer"></div><button class="btn ghost sm" value="cancel">✕</button></div>
+  <div class="hd"><h3 class="goldtext">Site</h3><div class="spacer"></div><button class="btn ghost sm" type="button" onclick="this.closest('dialog').close()">✕</button></div>
   <div class="bd">
     <div class="full"><label class="f">Nom du site</label><input name="nom" required></div>
     <div class="full"><label class="f">Adresse</label><input name="adresse" placeholder="Pour l'itinéraire de l'agent"></div>
